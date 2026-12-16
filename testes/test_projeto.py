@@ -54,3 +54,31 @@ def test_notebooks_executados():
             if c["cell_type"] == "code":
                 assert c["execution_count"] is not None
                 assert not any(o["output_type"] == "error" for o in c["outputs"])
+
+
+def test_rodadas_comparaveis():
+    runs = pd.read_csv(R / "rodadas.csv")
+    assert len(runs) == 33
+    assert ((runs.VP + runs.FN) == 539).all()
+    assert (runs[["VP", "FN", "FP", "VN"]].sum(axis=1) == 34876).all()
+    assert (((runs.p + 2) * runs.h + 1) * 10 <= 139504).all()
+    escolha = pd.read_csv(R / "escolha_mlp.csv", index_col=0).valor
+    assert int(escolha.semente) == 42
+    topo = pd.read_csv(R / "estabilidade.csv").iloc[0]
+    assert (escolha.grupo, escolha.modo, int(escolha.h)) == (
+        topo.grupo,
+        topo.modo,
+        topo.h,
+    )
+
+
+def test_confirmacao_externa():
+    res = pd.read_csv(R / "confirmacao.csv", index_col=0)
+    sub = pd.read_csv(R / "subtipos_2024.csv", index_col=0)
+    assert (res[["VN", "FP", "FN", "VP"]].sum(axis=1) == sub.total.sum()).all()
+    assert (res.VP == sub.loc[[11, 12], res.index].sum()).all()
+    assert (res.FP == sub.loc[10, res.index]).all()
+    mlp = pd.read_csv(R / "escolha_mlp.csv", index_col=0).valor
+    cart = pd.read_csv(R / "cart_ampliada.csv").iloc[0]
+    assert res.loc["MLP ampliada", "limiar"] == pytest.approx(float(mlp.limiar))
+    assert res.loc["CART ampliada", "limiar"] == pytest.approx(cart.limiar)

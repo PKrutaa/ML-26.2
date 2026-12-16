@@ -12,6 +12,7 @@ BRUTOS = Path("dados/brutos")
 BASE = "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/"
 VERSAO = "f4b567e1248ae97f97f7c528e935c102da6bcd83"
 HASHES = {
+    2024: "cd66ee77271a9718c81ef0b78f60d906087d9cc61e1b1ced15719227cde5d59a",
     2022: "1a5a3a1be0d63c8b179abe63aa1c3b3296336c6dc9e2ce78a867c17591a955c6",
     2023: "c0e7f95ef832c09793adb21fe9a5b7bdfbb5b9a0bb6c8561ef31b7197cb1cf90",
 }
