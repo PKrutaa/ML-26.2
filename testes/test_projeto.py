@@ -82,3 +82,16 @@ def test_confirmacao_externa():
     cart = pd.read_csv(R / "cart_ampliada.csv").iloc[0]
     assert res.loc["MLP ampliada", "limiar"] == pytest.approx(float(mlp.limiar))
     assert res.loc["CART ampliada", "limiar"] == pytest.approx(cart.limiar)
+
+
+def test_ultimo_ano():
+    r = pd.read_csv(R / "teste_2025.csv", index_col=0)
+    assert (r[["VN", "FP", "FN", "VP"]].sum(axis=1) == 70314).all()
+    assert (r.VP + r.FN == 2428).all()
+    assert (r.graves_detectados <= r.graves).all()
+    cv = pd.read_csv(R / "sensibilidade.csv")
+    for regra, grupo in cv.groupby("regra"):
+        assert r.loc[regra, "limiar"] == pytest.approx(
+            grupo.loc[grupo.f1.idxmax(), "limiar"]
+        )
+    assert (cv.loc[cv.regra == "cobertura", "recall_sem"] >= 0.20).all()
