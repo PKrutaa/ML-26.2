@@ -1,8 +1,9 @@
 """CART e visualização navegável de todas as divisões."""
 
 import json
-from sklearn.pipeline import make_pipeline
+
 from sklearn.impute import SimpleImputer
+from sklearn.pipeline import make_pipeline
 from sklearn.tree import DecisionTreeClassifier
 
 

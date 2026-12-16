@@ -2,19 +2,19 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
 from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
-    precision_recall_curve,
-    average_precision_score,
     accuracy_score,
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_recall_curve,
     precision_score,
     recall_score,
-    f1_score,
-    confusion_matrix,
 )
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 def dividir():
@@ -42,15 +42,15 @@ def limiar(y, prob):
 def metricas(y, prob, corte):
     pred = np.asarray(prob) >= corte
     vn, fp, fn, vp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
-    return dict(
-        limiar=corte,
-        acuracia=accuracy_score(y, pred),
-        precisao=precision_score(y, pred, zero_division=0),
-        recall=recall_score(y, pred, zero_division=0),
-        f1=f1_score(y, pred, zero_division=0),
-        AP=average_precision_score(y, prob),
-        VN=vn,
-        FP=fp,
-        FN=fn,
-        VP=vp,
-    )
+    return {
+        "limiar": corte,
+        "acuracia": accuracy_score(y, pred),
+        "precisao": precision_score(y, pred, zero_division=0),
+        "recall": recall_score(y, pred, zero_division=0),
+        "f1": f1_score(y, pred, zero_division=0),
+        "AP": average_precision_score(y, prob),
+        "VN": vn,
+        "FP": fp,
+        "FN": fn,
+        "VP": vp,
+    }

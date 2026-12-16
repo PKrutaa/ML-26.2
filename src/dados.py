@@ -1,9 +1,10 @@
 """Aquisição e leitura seletiva das fichas públicas do SINAN."""
 
-from pathlib import Path
 import hashlib
 import struct
 import subprocess
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -19,10 +20,29 @@ FONTES = {
     "blast.c": "34cad3a3c7081ee0e329b74f4b648d5404094fb804b50d7b30cd4f1b4aad8c2e",
     "blast.h": "825e2f90c605133c96dc134ace6b62b70cc08156c7306a299bc8847f8fbb8ecb",
 }
-SINTOMAS = "FEBRE MIALGIA CEFALEIA EXANTEMA VOMITO NAUSEA DOR_COSTAS CONJUNTVIT ARTRITE ARTRALGIA PETEQUIA_N DOR_RETRO".split()
-CONDICOES = (
-    "DIABETES HEMATOLOG HEPATOPAT RENAL HIPERTENSA ACIDO_PEPT AUTO_IMUNE".split()
-)
+SINTOMAS = [
+    "FEBRE",
+    "MIALGIA",
+    "CEFALEIA",
+    "EXANTEMA",
+    "VOMITO",
+    "NAUSEA",
+    "DOR_COSTAS",
+    "CONJUNTVIT",
+    "ARTRITE",
+    "ARTRALGIA",
+    "PETEQUIA_N",
+    "DOR_RETRO",
+]
+CONDICOES = [
+    "DIABETES",
+    "HEMATOLOG",
+    "HEPATOPAT",
+    "RENAL",
+    "HIPERTENSA",
+    "ACIDO_PEPT",
+    "AUTO_IMUNE",
+]
 BINARIOS = SINTOMAS + CONDICOES
 
 
