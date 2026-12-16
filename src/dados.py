@@ -1,0 +1,118 @@
+"""Aquisição e leitura seletiva das fichas públicas do SINAN."""
+
+from pathlib import Path
+import hashlib
+import struct
+import subprocess
+import numpy as np
+import pandas as pd
+
+BRUTOS = Path("dados/brutos")
+BASE = "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/"
+VERSAO = "f4b567e1248ae97f97f7c528e935c102da6bcd83"
+HASHES = {
+    2022: "1a5a3a1be0d63c8b179abe63aa1c3b3296336c6dc9e2ce78a867c17591a955c6",
+    2023: "c0e7f95ef832c09793adb21fe9a5b7bdfbb5b9a0bb6c8561ef31b7197cb1cf90",
+}
+FONTES = {
+    "blast-dbf.c": "2b2b18e10f4c0b95ed7a9862688aa14f1ef12d343a6ae585d6f13f522a20a6af",
+    "blast.c": "34cad3a3c7081ee0e329b74f4b648d5404094fb804b50d7b30cd4f1b4aad8c2e",
+    "blast.h": "825e2f90c605133c96dc134ace6b62b70cc08156c7306a299bc8847f8fbb8ecb",
+}
+SINTOMAS = "FEBRE MIALGIA CEFALEIA EXANTEMA VOMITO NAUSEA DOR_COSTAS CONJUNTVIT ARTRITE ARTRALGIA PETEQUIA_N DOR_RETRO".split()
+CONDICOES = (
+    "DIABETES HEMATOLOG HEPATOPAT RENAL HIPERTENSA ACIDO_PEPT AUTO_IMUNE".split()
+)
+BINARIOS = SINTOMAS + CONDICOES
+
+
+def baixar(url, destino, esperado):
+    if not destino.exists():
+        tmp = destino.with_suffix(".part")
+        subprocess.run(["curl", "-fsSL", "--retry", "3", url, "-o", tmp], check=True)
+        tmp.replace(destino)
+    with destino.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != esperado:
+            raise ValueError(
+                f"{destino} diverge da versão documentada. Confira a atualização da fonte."
+            )
+
+
+def converter(ano):
+    BRUTOS.mkdir(parents=True, exist_ok=True)
+    dbc = BRUTOS / f"DENGBR{ano % 100}.dbc"
+    baixar(BASE + dbc.name, dbc, HASHES[ano])
+    for nome, sha in FONTES.items():
+        baixar(
+            f"https://raw.githubusercontent.com/eaglebh/blast-dbf/{VERSAO}/{nome}",
+            BRUTOS / nome,
+            sha,
+        )
+    subprocess.run(
+        ["cc", "-O2", "blast-dbf.c", "blast.c", "-o", "blast"], cwd=BRUTOS, check=True
+    )
+    dbf = dbc.with_suffix(".dbf")
+    subprocess.run([BRUTOS / "blast", dbc, dbf], check=True)
+    return dbf
+
+
+def ler_dbf(arquivo, campos):
+    # O cabeçalho DBF informa quantas linhas existem e o tamanho de cada coluna.
+    # Uma visão com stride igual à largura da linha evita carregar campos pessoais.
+    raw = np.memmap(arquivo, dtype="u1", mode="r")
+    n, inicio, largura = struct.unpack_from("<IHH", raw, 4)
+    if inicio + n * largura > len(raw):
+        raise ValueError("DBF incompleto")
+    pos = 1
+    colunas = {}
+    for i in range(32, inicio - 1, 32):
+        nome = bytes(raw[i : i + 11]).split(b"\0")[0].decode()
+        tam = int(raw[i + 16])
+        if nome in campos:
+            colunas[nome] = np.ndarray(
+                n, dtype=f"S{tam}", buffer=raw, offset=inicio + pos, strides=(largura,)
+            ).copy()
+        pos += tam
+    if set(campos) != set(colunas) or pos != largura:
+        raise ValueError("Layout DBF inesperado")
+    return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
+
+
+def extrair(ano):
+    campos = BINARIOS + [
+        "DT_NOTIFIC",
+        "SG_UF_NOT",
+        "DT_ENCERRA",
+        "CLASSI_FIN",
+        "NU_IDADE_N",
+        "CS_SEXO",
+    ]
+    d = ler_dbf(converter(ano), campos)
+    fluxo = {"arquivo": len(d)}
+    # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
+    d = d[d.SG_UF_NOT.isin([str(i).encode() for i in range(21, 30)])].copy()
+    fluxo["Nordeste"] = len(d)
+    for k in campos:
+        d[k] = d[k].str.decode("ascii").str.strip()
+    d = d[
+        d.DT_NOTIFIC.str.startswith(str(ano)) & d.CLASSI_FIN.isin(["10", "11", "12"])
+    ].copy()
+    fluxo["dengue"] = len(d)
+    if ano == 2022:
+        fim = pd.to_datetime(d.DT_ENCERRA, format="%Y%m%d", errors="coerce")
+        d = d[
+            fim.between(
+                pd.to_datetime(d.DT_NOTIFIC, format="%Y%m%d"),
+                pd.Timestamp("2022-12-31"),
+            )
+        ].copy()
+    fluxo["elegiveis"] = len(d)
+    # Unidade de idade do SINAN: 1 horas, 2 dias, 3 meses, 4 anos.
+    idade = pd.to_numeric(d.NU_IDADE_N, errors="coerce")
+    d["idade"] = (idade - 4000).where(idade.between(4000, 4120))
+    d.loc[idade.between(1000, 3999), "idade"] = 0
+    d["sexo"] = d.CS_SEXO.map({"M": 1, "F": 0})
+    for k in BINARIOS:
+        d[k] = d[k].map({"1": 1, "2": 0})
+    d["classe"] = d.CLASSI_FIN.astype(int)
+    return d[["idade", "sexo", *BINARIOS, "classe"]], fluxo
