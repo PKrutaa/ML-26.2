@@ -7,3 +7,4 @@ __pycache__/
 dados/brutos/*
 dados/processados/*
 resultados/*.joblib
+resultados/*.keras
