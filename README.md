@@ -6,7 +6,15 @@ Entre as notificações de dengue, quanto os sintomas gerais, as condições pre
 
 [Relatório em PDF](relatorio/dengue.pdf) · [Relatório em Markdown](relatorio/README.md) · [Origem e dicionário dos dados](dados/README.md) · [Métricas externas](resultados/teste.csv)
 
-## Principais resultados
+## Resultado final · SINAN 2022–2025
+
+No teste independente de 2025, a MLP livre recuperou 534 de 2.428 notificações com alarme ou gravidade. Seu F1 passou de 11,72% na versão original para **21,27%**. Usar apenas leucopenia atingiu 20,96%. A diferença pequena e a baixa sensibilidade limitam as conclusões.
+
+![Teste de 2025](resultados/teste_2025.png)
+
+[Resultados de 2025](resultados/teste_2025.csv) · [Auditoria de 2024](resultados/auditoria.csv) · [33 treinamentos de MLP](resultados/rodadas.csv)
+
+## Primeira rodada · 2022 e 2023
 
 Treinamos em notificações de 2022 e avaliamos em 77.387 registros de 2023. A classe positiva combina os códigos 11 e 12 do SINAN. O código 10 forma a classe negativa. Os demais códigos ficam fora do estudo.
 
@@ -32,11 +40,19 @@ Os notebooks foram executados em ordem e já contêm resultados e explicações.
 | 4.3 | [04 · CART](notebooks/04_cart.ipynb) | Árvore inicial, cinco dobras, poda e seleção pré-teste |
 | 4.5 | [05 · Teste](notebooks/05_teste.ipynb) | Métricas externas, matrizes de confusão, erros e comparação por subtipo |
 
+### Experimentos após a avaliação inicial
+
+- [06 · Desbalanceamento e atributos](notebooks/06_experimentos.ipynb) compara pesos, reamostragem, exames e tempo até a notificação.
+- [07 · Nova CART](notebooks/07_cart_ampliada.ipynb) testa pesos e poda em cinco dobras.
+- [08 · Confirmação em 2024](notebooks/08_confirmacao.ipynb) compara versões nas mesmas fichas e analisa erros entre os casos graves.
+- [09 · Sensibilidade](notebooks/09_sensibilidade.ipynb) reutiliza 2023 como validação temporal e testa maior peso para positivos sem leucopenia.
+- [10 · Teste de 2025](notebooks/10_teste_2025.ipynb) mede o custo dos falsos alertas sem ajustar as decisões pelo novo teste.
+
 As rotinas reutilizáveis ficam em [src](src). Para explorar todos os nós, abra localmente [a árvore inicial](resultados/inicial.html) e [a árvore podada](resultados/podada.html).
 
 ## Reprodução
 
-Usamos Python 3.12, uv, curl com FTP, compilador C (cc) e make em macOS. Reserve cerca de 3 GB para ambiente e dados. Na raiz do projeto, execute em ordem.
+Usamos Python 3.12, uv, curl com FTP, compilador C (cc) e make em macOS. Reserve cerca de 8 GB para ambiente e dados. Na raiz do projeto, execute em ordem.
 
 ```sh
 uv sync --frozen

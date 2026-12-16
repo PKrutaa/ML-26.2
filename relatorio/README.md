@@ -6,7 +6,9 @@
 
 Entre as notificações de dengue, em que medida sintomas gerais, condições preexistentes, idade e sexo permitem distinguir os registros com sinais de alarme ou gravidade? O objetivo é medir a informação contida nas fichas de vigilância e verificar se os padrões de um ano se repetem no seguinte.
 
-**Resultado principal.** A MLP teve o maior F1 no teste de 2023, com 11,36%. Detectou 294 dos 2.226 casos de interesse. A baixa sensibilidade limita a aplicação prática. O experimento não sustenta decisões clínicas individuais.
+**Resultado inicial.** A MLP teve o maior F1 no teste de 2023, com 11,36%. Detectou 294 dos 2.226 casos de interesse. A baixa sensibilidade limita a aplicação prática. O experimento não sustenta decisões clínicas individuais.
+
+**Atualização.** Nas etapas finais, novos campos elevaram o F1 da MLP de 11,72% para 21,27% no teste de 2025. As três últimas páginas comparam as versões. As seções iniciais preservam o experimento de 2022–2023.
 
 ## 2. Fonte e população
 
@@ -24,7 +26,7 @@ O programa verifica os arquivos por SHA-256, converte DBC em DBF com [blast-dbf]
 
 ## 4.1. Preparação e exploração
 
-A unidade é a notificação. A amostra total tem **N = 251.767** e **p = 21** entradas. X contém idade em anos, sexo registrado, 12 sintomas e sete condições preexistentes. O vetor y vale zero para dengue (10) e um para dengue com sinais de alarme (11) ou grave (12). O alvo combinado aumenta a quantidade de positivos. Só 297 registros do desenvolvimento tinham código 12.
+A unidade é a notificação. A amostra inicial tem **N = 251.767** e **p = 21** entradas. X contém idade em anos, sexo registrado, 12 sintomas e sete condições preexistentes. O vetor y vale zero para dengue (10) e um para dengue com sinais de alarme (11) ou grave (12). O alvo combinado aumenta a quantidade de positivos. Só 297 registros do desenvolvimento tinham código 12.
 
 Usamos 2022 para desenvolvimento e mantivemos todo o ano seguinte como teste externo. A divisão temporal resultou em 69,26% e 30,74% das linhas. Dentro de 2022, sorteamos 139.504 fichas para ajuste e 34.876 para validação, com semente 42 e estratificação pelos três códigos. Isso deixou 539 positivos na validação e 2.155 no ajuste. As dobras de validação cruzada da árvore usam apenas o ajuste.
 
@@ -106,3 +108,61 @@ Dos 2.226 positivos, a MLP identificou 294 e perdeu 1.932. A árvore encontrou 3
 A rede apresentou o maior F1, mas a diferença de 0,78 ponto percentual não estabelece superioridade estatística. Ambos os modelos deixaram escapar a maioria dos positivos. A acurácia isolada premiaria a regra que ignora todos eles.
 
 A base não garante quando cada sintoma foi observado nem permite identificar todas as notificações repetidas de uma pessoa. Os resultados são retrospectivos e restritos ao recorte regional. Para testar previsão precoce seria preciso obter variáveis com horário de coleta conhecido, definir o momento da previsão e validar outra coorte sem reutilizar 2023 para ajuste.
+
+## 4.5. Segunda rodada · Novos atributos
+
+Mantivemos as divisões de 2022 e reservamos 2024 para comparar as versões sobre as mesmas fichas. Fizemos 33 treinamentos de MLP no scikit-learn, incluindo repetições. A rede de referência desta rodada controla a troca de implementação. Testamos pesos, redução de negativos e reamostragem de positivos. Só o ajuste foi reamostrado.
+
+| Modificação isolada sobre a nova referência | F1 de validação |
+|---|---:|
+| 21 campos, sem balanceamento | 11,09% |
+| Peso inverso por classe | 11,85% |
+| Redução dos negativos | 11,94% |
+| Reamostragem de positivos | 12,80% |
+| Intervalo entre primeiros sintomas e notificação | 13,91% |
+| Prova do laço | 12,17% |
+| Leucopenia | 20,73% |
+
+A leucopenia foi o acréscimo isolado de maior ganho. É um achado que pode depender da realização de exame. O intervalo também pode refletir atraso de notificação. A pergunta continua retrospectiva. Esses dados não sustentam uma previsão prospectiva na primeira consulta.
+
+A MLP final combina os três novos campos com sete indicadores de faixas etárias e de tempo. Com 31 entradas, 16 unidades ReLU e saída sigmoide, a conta com vieses é (31+1)×16+17 = 529 parâmetros. Os 139.504 registros originais de ajuste superam o mínimo de 5.290 sem contabilizar cópias. A amostragem com reposição produz um positivo para cinco negativos. O lote de 512 mantém cerca de 85 positivos em média.
+
+Comparamos oito configurações finalistas em três sementes. A vencedora obteve F1 médio de 22,49% com desvio de 0,58 ponto percentual. Mantivemos a semente 42. Com Adam, limite de 30 épocas e paciência de cinco, o máximo de AP ocorreu na época 8. Até a época 13 a perda de ajuste caiu de 0,3224 para 0,3187, mas a AP de validação caiu de 13,16% para 12,33% com oscilações. Restauramos a época 8.
+
+A CART recebeu os 24 campos antes da criação das faixas. Avaliamos dez valores de α e duas opções de pesos nas cinco dobras. O melhor ajuste usou pesos inversos à frequência e α de 0,000316, com 90 folhas. O F1 de validação chegou a 19,78%, contra 22,95% da MLP escolhida.
+
+## 4.5. Confirmação em 2024
+
+Dos 6.564.924 registros do arquivo anual, 344.490 foram notificados no Nordeste e 256.409 eram elegíveis. Houve 9.519 positivos. Os limiares da MLP e da CART ampliadas foram definidos em 2022, respectivamente 0,63392 e 0,92662. São cortes em escores afetados pelo balanceamento, sem interpretação de risco absoluto.
+
+| Modelo | Acurácia | Precisão | Recall | F1 |
+|---|---:|---:|---:|---:|
+| MLP original | 92,83% | 10,20% | 11,92% | 10,99% |
+| MLP ampliada | 94,87% | 22,42% | 15,57% | 18,38% |
+| CART original | 90,40% | 7,07% | 13,06% | 9,17% |
+| CART ampliada | 95,12% | 21,94% | 12,30% | 15,76% |
+
+![Comparação pareada de 2024](../resultados/confirmacao.png)
+
+O erro de ajuste foi de 3,09% para a rede ampliada e 2,95% para a árvore ampliada. Os erros externos foram 5,13% e 4,88%. A rede ganhou 347 detecções e evitou 4.868 falsos alertas frente à rede inicial. O corte alternativo que visava 70% de recall na validação atingiu 55,55% no teste, gerando 56.303 falsos positivos.
+
+Entre 830 registros graves, ambas as redes identificaram 60, apenas a ampliada identificou 94 e apenas a original identificou 88. As duas perderam 588. A rede ampliada encontrou 113 de 146 graves com leucopenia e 41 de 684 sem leucopenia. Essa diferença motivou a última rodada.
+
+## 4.5. Última rodada · Teste de 2025
+
+Reutilizamos 2023 para validação temporal depois da auditoria de 2024. Para esta etapa, somente 2025 permaneceu inédito. O ajuste continuou em 2022. Multiplicamos o peso dos positivos sem leucopenia por 1, 2 ou 4. No cenário livre escolhemos o maior F1 de validação. No cenário de cobertura exigimos ainda recall de pelo menos 20% nesse subgrupo. Essa meta exploratória não tem valor clínico estabelecido.
+
+O cenário livre manteve o peso 1 e usou limiar 0,61256. O de cobertura escolheu peso 2 e limiar 0,60051. Entre 1.643.215 fichas de 2025, havia 100.398 notificações no Nordeste e 70.314 elegíveis. Os 2.428 positivos incluíam 202 graves.
+
+| Modelo | Acurácia | Precisão | Recall | F1 | Graves detectados |
+|---|---:|---:|---:|---:|---:|
+| MLP original | 93,12% | 10,52% | 13,22% | 11,72% | 39 |
+| CART ampliada | 95,12% | 23,56% | 18,37% | 20,64% | 48 |
+| Apenas leucopenia | 93,89% | 18,93% | 23,48% | 20,96% | 57 |
+| MLP ampliada | 94,73% | 21,90% | 20,55% | 21,20% | 50 |
+| MLP livre | 94,38% | 20,59% | 21,99% | 21,27% | 55 |
+| MLP com cobertura | 90,56% | 14,07% | 33,98% | 19,90% | 87 |
+
+![Métricas no último ano](../resultados/teste_2025.png)
+
+A MLP livre obteve o maior F1, apenas 0,31 ponto percentual acima de usar leucopenia isoladamente. Entre os 1.858 positivos sem leucopenia, a cobertura passou de 4,90% para 20,40% com peso extra. Esse ganho veio com 5.038 falsos positivos, contra 2.059 da versão livre. O F1 favorece a versão livre, mas não resolve qual custo de erro seria aceitável. A baixa detecção de casos graves impede recomendar uso clínico.
