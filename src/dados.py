@@ -100,7 +100,7 @@ def ler_dbf(arquivo, campos):
     return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
 
 
-def extrair(ano, ampliado=False):
+def extrair(ano, ampliado=False, *, contexto=False, parana=False):
     campos = BINARIOS + [
         "DT_NOTIFIC",
         "SG_UF_NOT",
@@ -111,11 +111,24 @@ def extrair(ano, ampliado=False):
     ]
     if ampliado:
         campos += ["DT_SIN_PRI", "LEUCOPENIA", "LACO"]
-    d = ler_dbf(converter(ano), campos)
+    if contexto:
+        campos += [
+            "ID_MUNICIP",
+            "ID_UNIDADE",
+            "CS_ESCOL_N",
+            "CS_GESTANT",
+            "ALRM_HIPOT",
+            "GRAV_PULSO",
+        ]
+    arquivo = BRUTOS / f"DENGBR{ano % 100}.dbf"
+    if not contexto or not arquivo.exists():
+        arquivo = converter(ano)
+    d = ler_dbf(arquivo, campos)
     fluxo = {"arquivo": len(d)}
     # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
-    d = d[d.SG_UF_NOT.isin([str(i).encode() for i in range(21, 30)])].copy()
-    fluxo["Nordeste"] = len(d)
+    ufs = [b"41"] if parana else [str(i).encode() for i in range(21, 30)]
+    d = d[d.SG_UF_NOT.isin(ufs)].copy()
+    fluxo["Paraná" if parana else "Nordeste"] = len(d)
     for k in campos:
         d[k] = d[k].str.decode("ascii").str.strip()
     d = d[
@@ -151,4 +164,19 @@ def extrair(ano, ampliado=False):
         for k in ["LEUCOPENIA", "LACO"]:
             d[k] = d[k].map({"1": 1, "2": 0})
         extras = ["dias", "LEUCOPENIA", "LACO"]
+    if contexto:
+        # Só para auditar o viés de preenchimento. Nunca entram em X.
+        d["auditoria"] = d.ALRM_HIPOT.isin(["1", "2"]) | d.GRAV_PULSO.isin(["1", "2"])
+        fim = pd.to_datetime(d.DT_ENCERRA, format="%Y%m%d", errors="coerce")
+        d["fechado"] = fim.between(
+            pd.to_datetime(d.DT_NOTIFIC, format="%Y%m%d"), pd.Timestamp(ano, 12, 31)
+        )
+        extras += [
+            "ID_MUNICIP",
+            "ID_UNIDADE",
+            "CS_ESCOL_N",
+            "CS_GESTANT",
+            "fechado",
+            "auditoria",
+        ]
     return d[["idade", "sexo", *BINARIOS, *extras, "classe"]], fluxo
