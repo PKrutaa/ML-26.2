@@ -37,7 +37,7 @@ def atributos(d, grupo):
     return x
 
 
-def treinar(d, partes, grupo, modo, h=16, semente=42):
+def treinar(d, partes, grupo, modo, h=16, semente=42, peso_sem=1.0):
     a, b, y, z = partes
     X = atributos(d, grupo)
     pre = escala().fit(X.loc[a])
@@ -64,6 +64,10 @@ def treinar(d, partes, grupo, modo, h=16, semente=42):
                 idx = np.r_[neg, rng.choice(pos, len(neg) // 5, replace=True)]
             assert len(idx) >= 10 * ((A.shape[1] + 2) * h + 1)
             pesos = np.where(y[idx] == 1, peso, 1.0)
+            # Peso adicional somente nos positivos sem leucopenia do ajuste.
+            if peso_sem != 1:
+                sem = d.loc[a, "LEUCOPENIA"].eq(0).to_numpy()[idx]
+                pesos[(y[idx] == 1) & sem] *= peso_sem
             rede.partial_fit(
                 A[idx], y[idx], classes=[0, 1], sample_weight=pesos / pesos.mean()
             )
