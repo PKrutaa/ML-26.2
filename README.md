@@ -1,16 +1,47 @@
-# Dengue no SINAN | Aprendizagem de Máquina · UFPB 2026.2
+# Dengue no Nordeste brasileiro
 
-Entre notificações classificadas como dengue, quanto os sintomas gerais, as condições preexistentes e o perfil demográfico ajudam a distinguir casos com sinais de alarme ou graves?
+**Aprendizagem de Máquina · UFPB · Centro de Informática · 2026.2**
 
-O estudo compara uma MLP e uma árvore CART em anos distintos. É uma análise retrospectiva de registros de vigilância. Os campos podem ter sido atualizados após a notificação, o que impede prometer previsão no primeiro atendimento.
+Entre as notificações de dengue, quanto os sintomas gerais, as condições preexistentes e o perfil demográfico ajudam a distinguir casos com sinais de alarme ou graves?
 
-## Mapa do relatório
+[Relatório em PDF](relatorio/dengue.pdf) · [Relatório em Markdown](relatorio/README.md) · [Origem e dicionário dos dados](dados/README.md) · [Métricas externas](resultados/teste.csv)
 
-| Item | Evidência planejada |
-|---|---|
-| 4.1 | Fonte, extração, perdas, exploração, X, y, N, p, divisão temporal e escala |
-| 4.2 | Camada oculta, dimensão VC, vieses, épocas, lotes, curvas de erro e validação |
-| 4.3 | CART inicial, validação cruzada de α, poda, gráficos e erros |
-| 4.5 | Seleção por validação, teste externo e comparação das quatro métricas |
+## Principais resultados
 
-A numeração segue o enunciado, que passa de 4.3 a 4.5. As fichas individuais ficam fora do Git.
+Treinamos em notificações de 2022 e avaliamos em 77.387 registros de 2023. A classe positiva combina os códigos 11 e 12 do SINAN. O código 10 forma a classe negativa. Os demais códigos ficam fora do estudo.
+
+| Modelo | Acurácia | Precisão | Recall | F1 | Positivos detectados |
+|---|---:|---:|---:|---:|---:|
+| Sempre classe zero | 97,12% | 0% | 0% | 0% | 0 de 2.226 |
+| MLP | 94,07% | 9,97% | 13,21% | 11,36% | 294 de 2.226 |
+| CART podada | 91,70% | 7,67% | 17,07% | 10,58% | 380 de 2.226 |
+
+A MLP teve o maior F1 de validação e manteve a vantagem no teste. A CART recuperou mais positivos. Ambas perderam a maioria dos casos. Os campos podem ter sido atualizados após a notificação. O exercício é retrospectivo e não valida uma ferramenta clínica.
+
+![Teste em 2023](resultados/teste.png)
+
+## Roteiro de leitura
+
+Os notebooks foram executados em ordem e já contêm resultados e explicações. Os números seguem o enunciado, que passa de 4.3 a 4.5.
+
+| Item | Notebook | Evidência |
+|---|---|---|
+| 4.1 | [01 · Extração](notebooks/01_extracao.ipynb) | Baixar, verificar e converter DBC, ler campos, excluir registros e definir a população |
+| 4.1 | [02 · Preparação](notebooks/02_preparo.ipynb) | Exploração, X, y, N, p, divisão, imputação e padronização |
+| 4.2 | [03 · MLP](notebooks/03_mlp.ipynb) | Aproximação universal, dimensão VC, vieses, lotes, épocas, perdas e sobreajuste |
+| 4.3 | [04 · CART](notebooks/04_cart.ipynb) | Árvore inicial, cinco dobras, poda e seleção pré-teste |
+| 4.5 | [05 · Teste](notebooks/05_teste.ipynb) | Métricas externas, matrizes de confusão, erros e comparação por subtipo |
+
+As rotinas reutilizáveis ficam em [src](src). Para explorar todos os nós, abra localmente [a árvore inicial](resultados/inicial.html) e [a árvore podada](resultados/podada.html).
+
+## Reprodução
+
+Usamos Python 3.12, uv, curl com FTP, compilador C (cc) e make em macOS. Reserve cerca de 3 GB para ambiente e dados. Na raiz do projeto, execute em ordem.
+
+```sh
+uv sync --frozen
+make tudo
+uv run python -m pytest -q testes
+```
+
+O comando de reprodução atualiza as saídas locais. É preciso acesso ao DATASUS e ao GitHub para o primeiro download. Consulte [dados](dados/README.md) se o FTP estiver bloqueado. As fichas, os pesos e o conversor compilado ficam fora do Git. Os notebooks 03 e 04 salvam modelos locais que o 05 carrega. Execute apenas os artefatos gerados no próprio ambiente. As sementes são fixas, mas pequenas diferenças de ponto flutuante entre plataformas podem ocorrer.
