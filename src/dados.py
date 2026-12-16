@@ -98,7 +98,7 @@ def ler_dbf(arquivo, campos):
     return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
 
 
-def extrair(ano):
+def extrair(ano, ampliado=False):
     campos = BINARIOS + [
         "DT_NOTIFIC",
         "SG_UF_NOT",
@@ -107,6 +107,8 @@ def extrair(ano):
         "NU_IDADE_N",
         "CS_SEXO",
     ]
+    if ampliado:
+        campos += ["DT_SIN_PRI", "LEUCOPENIA", "LACO"]
     d = ler_dbf(converter(ano), campos)
     fluxo = {"arquivo": len(d)}
     # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
@@ -135,4 +137,16 @@ def extrair(ano):
     for k in BINARIOS:
         d[k] = d[k].map({"1": 1, "2": 0})
     d["classe"] = d.CLASSI_FIN.astype(int)
-    return d[["idade", "sexo", *BINARIOS, "classe"]], fluxo
+    extras = []
+    if ampliado:
+        # Janela da notificação, sem olhar a data de encerramento como entrada.
+        datas = [
+            pd.to_datetime(d[k], format="%Y%m%d", errors="coerce")
+            for k in ["DT_NOTIFIC", "DT_SIN_PRI"]
+        ]
+        dias = (datas[0] - datas[1]).dt.days
+        d["dias"] = dias.where(dias >= 0).clip(upper=30)
+        for k in ["LEUCOPENIA", "LACO"]:
+            d[k] = d[k].map({"1": 1, "2": 0})
+        extras = ["dias", "LEUCOPENIA", "LACO"]
+    return d[["idade", "sexo", *BINARIOS, *extras, "classe"]], fluxo
