@@ -16,3 +16,9 @@
 | HIPERTENSA, ACIDO_PEPT, AUTO_IMUNE | Hipertensão, doença ácido-péptica e autoimune |
 | CLASSI_FIN | Somente alvo, 10 versus 11 e 12 |
 | DT_NOTIFIC, DT_ENCERRA, SG_UF_NOT | Somente seleção da coorte |
+
+## Segunda rodada
+
+O notebook 06 reprocessa o mesmo arquivo de 2022 com três campos adicionais. O intervalo até a notificação vem de DT_NOTIFIC menos DT_SIN_PRI, com valores negativos tratados como ausentes e limite de 30 dias. LEUCOPENIA e LACO indicam leucopenia e prova do laço positiva na ficha geral. Não há garantia de disponibilidade no primeiro contato. Campos ALRM_* e GRAV_* continuam excluídos. A MLP ampliada usa ainda indicadores para idade menor que 5, 12, 18 e 60 anos e para intervalos de pelo menos 2, 4 e 7 dias. Para idade ausente, as comparações de faixa produzem zero.
+
+O arquivo oficial DENGBR24.dbc fica no mesmo diretório FTP. O notebook 08 usa o mesmo recorte de 2023 e as mesmas observações para todas as estratégias. O [fluxo de 2024](../resultados/fluxo_2024.csv) registra as contagens. A extração de 2024 gera um DBF local de cerca de 2 GB.
