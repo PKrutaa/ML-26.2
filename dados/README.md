@@ -1,5 +1,7 @@
 # Procedência e transformação
 
+> **Histórico do projeto.** Para a comparação atual de MLP e CART com 43 entradas, veja o [notebook consolidado](../notebooks/Dengue.ipynb). As etapas numeradas abaixo pertencem às rodadas anteriores.
+
 1. No [DATASUS](https://datasus.saude.gov.br/transferencia-de-arquivos/), a fonte é SINAN, dengue, abrangência Brasil. Usamos os arquivos finais DENGBR22.dbc e DENGBR23.dbc do diretório `ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/`. O notebook 01 lê 2022. O 05 só abre 2023 após a seleção.
 2. [src/dados.py](../src/dados.py) fixa os hashes SHA-256 dos DBCs e do conversor [blast-dbf](https://github.com/eaglebh/blast-dbf/tree/f4b567e1248ae97f97f7c528e935c102da6bcd83). Se sua rede bloquear FTP, coloque os dois DBCs idênticos em `dados/brutos/`. Uma revisão da fonte gera erro de hash e exige conferência antes de alterar as constantes.
 3. Os DBFs ficam em `dados/brutos/`. O leitor usa o tamanho de registro e os descritores de coluna do cabeçalho, ignora linhas excluídas e lê só a lista de campos. O filtro usa UF de notificação, ano da notificação e classificação final. No desenvolvimento exigimos encerramento até 31/12/2022 e não anterior à notificação.

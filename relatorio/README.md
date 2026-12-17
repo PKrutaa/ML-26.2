@@ -1,5 +1,7 @@
 # Dengue no Nordeste brasileiro
 
+> **Histórico do projeto.** Para a comparação atual de MLP e CART com 43 entradas, veja o [notebook consolidado](../notebooks/Dengue.ipynb). As etapas numeradas abaixo pertencem às rodadas anteriores.
+
 **Aprendizagem de Máquina · UFPB · Centro de Informática · 2026.2**
 
 ## 1. Pergunta e aplicação
