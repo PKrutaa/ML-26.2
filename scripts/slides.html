@@ -39,6 +39,14 @@ dialog p{margin:20px 0}
 @media(min-aspect-ratio:16/9){body{min-height:0;overflow:hidden}main{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--scale,1))}}
 @page{size:1280px 720px;margin:0}
 @media print{body,main{display:block!important;position:static!important;transform:none!important;overflow:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{display:block!important;break-after:page;break-inside:avoid}section:last-child{break-after:auto}nav,dialog{display:none!important}}
+article img{display:block;width:100%}
+.arvore img{height:23.5vw;object-fit:cover;object-position:center bottom;mix-blend-mode:multiply}
+.graf{display:grid;grid-template-columns:57% 1fr;gap:3vw;align-items:center}
+.graf p+p{margin-top:1.55vw}
+.tecnica p{font-size:1.95vw}
+.graf h3{font-size:2.13vw}
+.erros img{width:81vw;align-self:center}
+.ressalva{font-size:1.72vw}
 </style></head><body><main><!-- telas --></main>
 <nav><button onclick="notas()">Notas (N)</button> <button aria-label="Anterior" onclick="mudar(-1)">←</button> <button aria-label="Próximo" onclick="mudar(1)">→</button></nav>
 <dialog><div></div><button onclick="painel.close()">Fechar</button></dialog>

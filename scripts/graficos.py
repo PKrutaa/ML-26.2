@@ -106,7 +106,5 @@ def arvores():
         if "plot_tree(" in "".join(celula["source"]):
             for saida in celula["outputs"]:
                 if png := saida.get("data", {}).get("image/png"):
-                    return imagem(
-                        "".join(png), "Primeiros níveis da CART antes e depois da poda"
-                    )
+                    return imagem("".join(png), "Primeiros níveis da CART podada")
     raise ValueError("O notebook precisa conter a figura das árvores.")

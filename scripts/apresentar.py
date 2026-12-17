@@ -3,6 +3,7 @@
 from base64 import b64encode
 from pathlib import Path
 
+import graficos
 import pandas as pd
 
 
@@ -72,11 +73,11 @@ tela(
 )
 
 tela(
-    f"""<h2>O que as fichas de dengue revelam?</h2>
-    <p>Usamos <b>562.231 notificações</b> do Nordeste de 2022 a 2025. Os modelos conseguem identificar quais fichas registram dengue com sinais de alarme ou dengue grave na classificação final?</p>
-    <div class="dupla"><div><h3>Treino e validação</h3><p>De 2022 a 2024, usamos 418.705 fichas para treinar e 73.212 para validar os modelos.</p></div>
-    <div><h3>Teste de 2025</h3><p>Das {n(total)} fichas, {n(classes.iloc[1].sum())} registraram sinais de alarme e {n(classes.iloc[2].sum())} registraram dengue grave.</p></div></div>
-    <p>Juntamos essas duas categorias na classe positiva. As outras {n(cart.VN + cart.FP)} fichas do teste registraram dengue sem sinais de alarme.</p>""",
+    f"""<h2>Quais casos queremos identificar?</h2>
+    <p>Das <b>562.231 notificações</b> do Nordeste, usamos 418.705 para treino e 73.212 para validação entre 2022 e 2024. Reservamos 2025 para avaliar outro ano.</p>
+    <div><h3>Classificação final das {n(total)} fichas de 2025</h3>
+    {graficos.distribuicao(classes)}</div>
+    <p>Com 43 variáveis por ficha, tentamos identificar os <b>{n(positivos)} casos com sinais de alarme ou dengue grave</b>. Juntos, eles representam {pct(positivos / total)} do teste.</p>""",
     "O SINAN é o Sistema de Informação de Agravos de Notificação. Cada linha representa uma notificação. Usamos o código 10 como classe negativa e os códigos 11 e 12 como positiva. Portanto, quando falamos em positivo, estamos falando de uma das duas classificações de interesse. Todos os grupos já têm dengue. Dividimos a validação em duas partes de 36.606 fichas para decidir quando parar o treino e qual limiar usar.",
     f"{sinan}, classificação final das notificações",
 )
@@ -94,25 +95,63 @@ tela(
     f"{sinan}, análise das fichas de treino",
 )
 
+curva = dados("aprendizado")
+epoca = curva.parada.idxmax()
+tela(
+    f"""<h2>Quando paramos de treinar a rede?</h2>
+    <div class="graf"><div><h3>Precisão média (AP) por época</h3>{graficos.aprendizado(curva)}</div>
+    <div><p>A MLP tem 43 entradas, 16 neurônios ocultos com ReLU e uma saída sigmoide. São 721 parâmetros, incluindo os vieses.</p>
+    <p>Em cada lote de 512 fichas, usamos 32 positivas para elevar sua presença de 2,57% para 6,25%.</p>
+    <p>A validação atingiu o pico na <b>época {epoca}</b>. Após mais cinco épocas sem melhora, recuperamos os pesos desse pico.</p></div></div>
+    <p>As curvas não se afastam de forma persistente. Não há uma época clara de início de sobreajuste.</p>""",
+    "O teorema de aproximação universal motiva uma camada oculta não linear suficientemente larga. Escolhemos 16 neurônios para limitar a complexidade. Contando os vieses, (43 + 1) × 16 + 17 dá 721 parâmetros. A aproximação didática da dimensão VC sugere 7.210 fichas pela regra de dez vezes esse valor. Temos 418.705. É uma heurística. O lote de 512 preserva 480 negativos por atualização. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
+    "SINAN, treino de 2022 a 2024 e validação de parada de 2024",
+    "tecnica",
+)
+tela(
+    f"""<h2>A poda reduziu a árvore a 53 folhas</h2>
+    <p>A CART separou as fichas pela taxa histórica da unidade de saúde. Esse corte foi o que mais reduziu a impureza de Gini na raiz.</p>
+    <div class="arvore">{graficos.arvores()}</div>
+    <p>Testamos sete valores de α em cinco dobras por unidade. Com <b>α = 0,00003</b>, a árvore passou de 14.647 para 53 folhas e a profundidade caiu de 42 para 10.</p>""",
+    "Cada nó faz uma pergunta. Na primeira divisão, um ramo reuniu 2.049 positivos em 6.215 fichas, cerca de 33%. O outro ficou com 2,12%. A taxa da unidade está transformada, por isso o corte é negativo. A poda por custo e complexidade penaliza o número de folhas. Cada dobra tinha cerca de 83.741 fichas de validação. Escolhemos o alfa com a maior precisão média entre as dobras.",
+    "SINAN, primeiros níveis da árvore podada no treino de 2022 a 2024",
+    "tecnica",
+)
+
+
+def gap(nome):
+    x = teste.loc[nome]
+    return f"{100 * (x.Eout - x.Ein):.2f}".replace(".", ",")
+
+
+tela(
+    f"""<h2>A poda reduziu o erro no teste</h2>
+    <p>O erro é a porcentagem de fichas que o modelo classificou incorretamente.</p>
+    {graficos.erros(teste)}
+    <p>Com a poda, a diferença entre os erros de treino e teste caiu de <b>{gap("CART inicial")} para {gap("CART podada")} pontos percentuais</b>. Na rede, a diferença foi de {gap("MLP")} pontos percentuais.</p>""",
+    "A árvore inicial quase zerou o erro de treino, mas errou mais no teste. Isso sugere sobreajuste. A poda aumentou o erro de treino e reduziu o de teste. A diferença entre os anos também pode influenciar esses números. Como a classe positiva é rara, o erro global sozinho não mostra se o modelo identifica os casos de interesse.",
+    "SINAN, erro de classificação no treino de 2022 a 2024 e no teste de 2025",
+    "tecnica erros",
+)
 linhas = ""
 for nome in ["CART inicial", "CART podada", "MLP"]:
     x = teste.loc[nome]
     linhas += (
         f"<tr><td>{nome}</td>"
         + "".join(
-            f"<td>{pct(v)}</td>"
-            for v in [val.loc[nome, "f1"], x.f1, x.precisao, x.recall]
+            f"<td>{pct(v)}</td>" for v in [x.acuracia, x.precisao, x.recall, x.f1]
         )
         + "</tr>"
     )
 tela(
-    f"""<h2>Árvore de decisão ou rede neural?</h2>
-    <p>Comparamos a árvore (CART) e a rede (MLP) com as mesmas 43 variáveis, incluindo sintomas, idade e histórico local.</p>
-    <p>Sem emitir um único alerta, acertaríamos <b>{pct(1 - positivos / total)}</b> das fichas em 2025. Por isso usamos o F1, que combina a precisão dos alertas com a proporção de casos positivos que o modelo identifica.</p>
-    <table><tr><th>Modelo</th><th>F1 em 2024</th><th>F1 em 2025</th><th>Precisão em 2025</th><th>Recall em 2025</th></tr>{linhas}</table>
-    <p>Escolhemos a árvore podada pelo maior F1 na validação de 2024. No teste de 2025, a rede ficou 0,16 ponto percentual à frente.</p>""",
-    "A poda simplificou a árvore de 14.647 para 53 folhas. A MLP tinha uma camada oculta com 16 neurônios e usou 32 positivos por lote de 512 fichas. A precisão responde quantos alertas acertamos. O recall responde quantos dos casos que procurávamos encontramos. Um modelo que nunca alerta tem F1 zero.",
-    "Resultados do estudo com o SINAN, validação de 2024 e teste de 2025",
+    f"""<h2>O F1 dos dois modelos ficou perto de 34%</h2>
+    <p>Escolhemos a CART podada pelo F1 na validação de 2024. Ela atingiu <b>{pct(val.loc["CART podada", "f1"])}</b> e a MLP, {pct(val.loc["MLP", "f1"])}.</p>
+    <div><h3>Resultados no teste de 2025</h3>
+    <table><tr><th>Modelo</th><th>Acurácia</th><th>Precisão</th><th>Recall</th><th>F1</th></tr>{linhas}</table></div>
+    <p>A MLP ficou 0,16 ponto percentual à frente em F1. A árvore podada identificou <b>{n(cart.VP)} dos {n(positivos)} positivos</b>, contra {n(teste.loc["MLP", "VP"])} da rede.</p>
+    <p class="ressalva">Já havíamos consultado 2025 em rodadas anteriores. A comparação é exploratória.</p>""",
+    f"Se nunca emitíssemos alertas, teríamos {pct(1 - positivos / total)} de acurácia e F1 zero. A precisão mede a fração dos alertas que acertamos. O recall mede a fração de positivos que encontramos. O F1 é a média harmônica dessas medidas. Escolhemos os limiares em 2024. A CART podada usou 0,2051 e a rede, 0,4078. Precisaríamos de outro período ainda intocado para uma avaliação independente.",
+    "SINAN, validação de limiar de 2024 e teste de 2025",
 )
 
 h = (
@@ -144,7 +183,7 @@ tela(
     "consulta",
 )
 
-assert len(paginas) == 7
+assert len(paginas) == 10
 html = (
     Path("scripts/slides.html").read_text().replace("<!-- telas -->", "".join(paginas))
 )
