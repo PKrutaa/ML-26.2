@@ -57,15 +57,23 @@ def avaliar(y, p, classes, t):
     return m
 
 
-def rodada(ano, cenario, seed):
+def rodada(ano, cenario, seed, tratamento=None):
     d = ler(*range(2022, ano))
     a, b, c = divisao(d, ano - 1)
+    if tratamento is not None:
+        a = tratamento.ajuste(d, a)
     med = d.loc[a, ["idade", "dias"]].median()
     x = transformar(d, med)
     imp = escala()[0].fit(x.loc[a])
 
+    if tratamento is not None:
+        tratamento.fit(x.loc[a])
+
     def montar(quadro):
-        return entradas(pd.DataFrame(imp.transform(quadro), columns=x.columns), cenario)
+        dados = pd.DataFrame(imp.transform(quadro), columns=x.columns)
+        if tratamento is not None:
+            return tratamento.transform(dados)
+        return entradas(dados, cenario)
 
     X = montar(x)
     y = d.classe.gt(10).to_numpy().astype(int)
@@ -79,7 +87,9 @@ def rodada(ano, cenario, seed):
         def prever(v):
             return modelo.predict_proba(v)[:, 1]
     else:
-        pad = escala()[1].fit(X.iloc[a])
+        pad = (escala()[1] if tratamento is None else tratamento.escalador()).fit(
+            X.iloc[a]
+        )
         rede, _, ep = aprender(
             pad.transform(X.iloc[a]),
             y[a],
@@ -117,6 +127,9 @@ def rodada(ano, cenario, seed):
                     **avaliar((classes > 10).astype(int), escore, classes, t),
                 )
             )
+    if tratamento is not None:
+        for linha in linhas:
+            linha["n_ajuste"] = len(a)
     return linhas
 
 
