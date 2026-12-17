@@ -136,11 +136,11 @@ tela(
     f"""<h2>Quando paramos de treinar a rede?</h2>
     <div class="graf"><div><h3>Precisão média (AP) por época</h3>{graficos.aprendizado(curva)}</div>
     <div><h3>Treinamento da MLP</h3>
-    <p>Treinamos por <b>{executadas} épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época. Foram {n(executadas * por_epoca)} atualizações.</p>
+    <p>Definimos um limite de <b>30 épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época.</p>
     <p>A precisão média na validação atingiu <b>{pct(curva.parada.max())} na época {epoca}</b>.</p>
     <p>Após cinco épocas sem melhora, recuperamos os pesos da melhor época.</p></div></div>
     <p>As curvas de treino e validação não se afastam de forma persistente. Não há uma época clara de início de sobreajuste.</p>""",
-    "Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
+    f"A parada antecipada encerrou o treino após {executadas} épocas e {n(executadas * por_epoca)} atualizações. Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
     "SINAN, treino de 2022 a 2024 e validação de parada de 2024",
     "tecnica",
 )
