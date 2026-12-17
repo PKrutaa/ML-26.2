@@ -18,10 +18,17 @@ UNIDADE = ["taxa_unidade", "volume_unidade", "local_1", "local_3", "local_12"]
 CENARIOS = ["Base", "Sem unidade", "Clínica", "Clínica sem unidade"]
 
 
+PARCIAIS = ["Sem taxa", "Sem volumes"]
+
+
 def entradas(x, cenario):
     """Recebe os 43 campos já imputados com as medianas do ajuste."""
-    if cenario not in CENARIOS:
+    if cenario not in CENARIOS + PARCIAIS:
         raise ValueError(cenario)
+    if cenario == "Sem taxa":
+        return x.drop(columns=UNIDADE[:1])
+    if cenario == "Sem volumes":
+        return x.drop(columns=UNIDADE[1:])
     if "unidade" in cenario:
         x = x.drop(columns=UNIDADE)
     if cenario.startswith("Clínica"):
@@ -113,17 +120,18 @@ def rodada(ano, cenario, seed):
     return linhas
 
 
-def executar():
+def executar(parcial=False):
+    cenarios = PARCIAIS if parcial else CENARIOS
     R.mkdir(exist_ok=True, parents=True)
     with parallel_config(backend="loky", inner_max_num_threads=1):
         saida = Parallel(n_jobs=4, verbose=10)(
             delayed(rodada)(ano, cenario, seed)
             for ano in (2025, 2024)
             for seed in (42, None, 17, 73)
-            for cenario in CENARIOS
+            for cenario in cenarios
         )
     df = pd.DataFrame([r for grupo in saida for r in grupo])
-    df.to_csv(R / "variantes.csv", index=False)
+    df.to_csv(R / ("unidade.csv" if parcial else "variantes.csv"), index=False)
     return df
 
 

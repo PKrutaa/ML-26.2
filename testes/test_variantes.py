@@ -28,9 +28,26 @@ def test_otimo_de_cada_criterio():
 
 
 def test_rodadas_completas_e_limiares_congelados():
-    v = pd.read_csv("resultados/aula/variantes.csv")
+    v = pd.concat(
+        [
+            pd.read_csv(f"resultados/aula/{nome}.csv")
+            for nome in ("variantes", "unidade")
+        ]
+    )
     chaves = ["ano", "cenario", "modelo", "seed", "criterio"]
-    assert len(v) == 128
+    assert len(v) == 192
+    assert v.groupby("cenario").p.first().to_dict() == {
+        "Base": 43,
+        "Sem unidade": 38,
+        "Clínica": 47,
+        "Clínica sem unidade": 42,
+        "Sem taxa": 42,
+        "Sem volumes": 39,
+    }
+    assert v.groupby(chaves).fase.nunique().eq(2).all()
+    for ano, n in [(2024, 244037), (2025, 70314)]:
+        dados = v.query("ano==@ano and fase=='teste'")
+        assert dados[["VP", "VN", "FP", "FN"]].sum(axis=1).eq(n).all()
     assert not v.duplicated(chaves + ["fase"]).any()
     assert v.groupby(chaves).limiar.nunique().eq(1).all()
     assert (v.graves <= v.total_graves).all()
