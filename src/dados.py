@@ -12,6 +12,9 @@ BRUTOS = Path("dados/brutos")
 BASE = "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/"
 VERSAO = "f4b567e1248ae97f97f7c528e935c102da6bcd83"
 HASHES = {
+    2018: "1885b32fd6d48be68efe30d879e63900a9309776f366b90be89a50995202571c",
+    2019: "893bf3e1c18b94ec0162209efffeef3fced7404b5a744c28d1a4fa650b4f0d7b",
+    2020: "52baabbad73986d078866d1f3b538eb7f58f025dc354ae187720974a137fca02",
     2021: "40ebda6829d71fbae10d722ec0828989b51971dca5cc3d901fdba17fefaa759c",
     2025: "87831a1ee61d03d0f83dcb788c23b1a5cfd938ec22f7e44313833e9eb6445d29",
     2024: "cd66ee77271a9718c81ef0b78f60d906087d9cc61e1b1ced15719227cde5d59a",
@@ -79,7 +82,7 @@ def converter(ano):
     return dbf
 
 
-def ler_dbf(arquivo, campos):
+def ler_dbf(arquivo, campos, filtro_uf=None):
     # O cabeçalho DBF informa quantas linhas existem e o tamanho de cada coluna.
     # Uma visão com stride igual à largura da linha evita carregar campos pessoais.
     raw = np.memmap(arquivo, dtype="u1", mode="r")
@@ -94,11 +97,16 @@ def ler_dbf(arquivo, campos):
         if nome in campos:
             colunas[nome] = np.ndarray(
                 n, dtype=f"S{tam}", buffer=raw, offset=inicio + pos, strides=(largura,)
-            ).copy()
+            )
         pos += tam
     if set(campos) != set(colunas) or pos != largura:
         raise ValueError("Layout DBF inesperado")
-    return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
+    incluir = raw[inicio : inicio + n * largura : largura] != 42
+    if filtro_uf is not None:
+        incluir &= np.isin(colunas["SG_UF_NOT"], filtro_uf)
+    return pd.DataFrame(
+        {k: v[incluir] for k, v in colunas.items()}, index=np.flatnonzero(incluir)
+    )
 
 
 def extrair(
@@ -109,6 +117,7 @@ def extrair(
     parana=False,
     painel=None,
     auditar_dias=False,
+    filtro_uf=None,
 ):
     campos = BINARIOS + [
         "DT_NOTIFIC",
@@ -134,7 +143,7 @@ def extrair(
     arquivo = BRUTOS / f"DENGBR{ano % 100}.dbf"
     if not contexto or not arquivo.exists():
         arquivo = converter(ano)
-    d = ler_dbf(arquivo, campos)
+    d = ler_dbf(arquivo, campos, filtro_uf)
     fluxo = {"arquivo": len(d)}
     # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
     ufs = [b"41"] if parana else [str(i).encode() for i in range(21, 30)]
@@ -142,7 +151,8 @@ def extrair(
         ufs = [b"31", b"32"]
     elif painel == "GO":
         ufs = [b"52"]
-    d = d[d.SG_UF_NOT.isin(ufs)].copy()
+    if filtro_uf is None:
+        d = d[d.SG_UF_NOT.isin(ufs)].copy()
     fluxo[painel or ("Paraná" if parana else "Nordeste")] = len(d)
     for k in campos:
         d[k] = d[k].str.decode("ascii").str.strip()
