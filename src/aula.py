@@ -9,16 +9,16 @@ from sklearn.tree import DecisionTreeClassifier
 from src.amostra import transformar
 
 
-def divisao(d):
+def divisao(d, ultimo=2024):
     """Usa os mesmos índices do experimento revisado de três anos."""
-    recente = d.loc[d.ano.eq(2024)]
+    recente = d.loc[d.ano.eq(ultimo)]
     ajuste, reserva = train_test_split(
         recente.index, test_size=0.30, stratify=recente.classe, random_state=42
     )
     parada, corte = train_test_split(
         reserva, test_size=0.5, stratify=d.loc[reserva, "classe"], random_state=42
     )
-    return np.r_[d.index[d.ano < 2024], ajuste], parada, corte
+    return np.r_[d.index[d.ano < ultimo], ajuste], parada, corte
 
 
 def dobra(d, treino, validacao, alphas):
