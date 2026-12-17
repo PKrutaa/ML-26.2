@@ -92,11 +92,11 @@ tela(
     <p><b>6 de perfil.</b> Idade, sexo e quatro indicadores de idade abaixo de 5, 12, 18 e 60 anos.</p>
     <p><b>21 clínicas.</b> Doze sinais e sintomas, como febre e vômitos, sete comorbidades, leucopenia e prova do laço.</p>
     <p><b>4 de tempo.</b> Dias entre os primeiros sintomas e a notificação e três indicadores de atraso de pelo menos 2, 4 e 7 dias.</p></div>
-    <div><h3>12 de contexto local</h3>
-    <p><b>2 de sazonalidade.</b> Seno e cosseno representam o mês no ciclo anual.</p>
-    <p><b>4 do ano anterior.</b> Volume de fichas e proporção de casos com alarme ou gravidade na unidade de saúde e no município.</p>
-    <p><b>6 de volume mensal.</b> Quantas notificações a unidade e o município registraram há 1, 3 e 12 meses.</p></div></div>""",
-    "Os dois modelos usam as mesmas 43 entradas. Uma ficha gera vários indicadores. Por exemplo, uma pessoa de 10 anos atende aos cortes abaixo de 12, 18 e 60 anos. Para a sazonalidade, o seno e o cosseno mantêm dezembro próximo de janeiro. Suavizamos as taxas anuais com a média regional. Para uma notificação de abril de 2025, as contagens mensais vêm de março de 2025, janeiro de 2025 e abril de 2024, em cada um dos dois níveis geográficos. São meses específicos, sem acumular os intervalos. Aplicamos transformações logarítmicas aos volumes, às taxas e ao intervalo até a notificação.",
+    <div><h3>12 entradas de contexto</h3>
+    <p><b>Mês da notificação.</b> Dois valores, seno e cosseno, localizam o mês num círculo. Assim, dezembro e janeiro ficam lado a lado.</p>
+    <p><b>Ano anterior.</b> Para a unidade e para o município, calculamos o total de fichas e a proporção de casos com alarme ou gravidade. São 4 entradas.</p>
+    <p><b>Meses anteriores.</b> Contamos as notificações de 1, 3 e 12 meses atrás. São 3 contagens da unidade e 3 do município.</p></div></div>""",
+    "Os dois modelos usam as mesmas 43 entradas. Uma ficha gera vários indicadores. Por exemplo, uma pessoa de 10 anos atende aos cortes abaixo de 12, 18 e 60 anos. Imagine um relógio com janeiro no 1 e dezembro no 12. Se usássemos só esses números, a diferença seria 11, embora os meses sejam vizinhos. Usamos duas coordenadas para marcar a posição do mês no relógio. O seno indica a posição horizontal e o cosseno, a vertical. Assim a rede pode aprender padrões que se repetem ao longo do ano. Suavizamos as taxas anuais com a média regional. Para uma notificação de abril de 2025, as contagens mensais vêm de março de 2025, janeiro de 2025 e abril de 2024, em cada um dos dois níveis geográficos. São meses específicos, sem acumular os intervalos. Aplicamos transformações logarítmicas aos volumes, às taxas e ao intervalo até a notificação.",
     f"{sinan}, variáveis usadas na MLP e na CART",
     "tecnica entradas",
 )
