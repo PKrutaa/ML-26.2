@@ -81,3 +81,27 @@ def test_smotenc_respeita_categorias():
     assert classes.sum() == 50
     bruto = pre[-1].inverse_transform(novo)
     np.testing.assert_allclose(bruto[:, 2:], np.round(bruto[:, 2:]), atol=1e-10)
+
+
+def test_grade_e_grupos():
+    grade = pd.read_csv("resultados/comparacao_6.csv")
+    assert grade.groupby("nome").seed.nunique().eq(3).all()
+    assert len(grade) == 36
+    assert grade.n_val.eq(244037).all()
+    assert ((grade.p + 2) * 16 + 1 <= grade.n_ajuste / 10).all()
+    grupos = pd.read_csv("resultados/unidades_cv.csv")
+    assert grupos.groupby("nome").fold.nunique().eq(5).all()
+    assert grupos.groupby("nome").n_val.sum().eq(244037).all()
+
+
+def test_cortes_externos():
+    t = pd.read_csv("resultados/externo_6.csv")
+    c = pd.read_csv("resultados/congelados.csv")
+    assert set(t.regiao) == {"NE", "GO"}
+    assert (t.VP + t.VN + t.FP + t.FN == t.N).all()
+    assert t.groupby("regiao").N.nunique().eq(1).all()
+    assert t.groupby("nome").regiao.nunique().eq(2).all()
+    assert len(t) == 2 * (len(c) + 1)
+    m = t.merge(c, on="nome")
+    np.testing.assert_allclose(m.limiar_x, m.limiar_y)
+    assert (t.detectados_graves <= t.graves).all()
