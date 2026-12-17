@@ -6,6 +6,23 @@
 
 Para apresentar, baixe o HTML e abra em um navegador local. Use ← e → para navegar e **Ver código** para abrir cada implementação. O arquivo contém as figuras e tabelas e funciona offline.
 
+## Mais dados melhoraram o F1?
+
+As seções 5.17 a 5.22 contêm os sete estudos de volume, contexto e transferência. Usamos uma MLP de 16 neurônios com 47 entradas e L2 de 0,0001, três sementes e 70.314 notificações do Nordeste em 2025. As métricas são médias dos três treinos em cada cenário.
+
+| Ajuste | Fichas | F1 de validação | F1 de teste | Precisão | Recall | F1 em unidades novas |
+|---|---:|---:|---:|---:|---:|---:|
+| Nordeste 2022–24 | 418.705 | 42,36% | 35,02% | 31,65% | 39,22% | 13,24% |
+| Nordeste 2019–24 | 701.352 | 40,75% | 34,85% | 35,41% | 34,35% | 10,46% |
+| Brasil 2022–24 | 8.426.174 | 31,75% | 33,71% | 27,56% | 43,68% | 13,49% |
+| Brasil 2022–24 + NE 2019–21 | 8.708.821 | 32,02% | 34,61% | 28,42% | 44,26% | 15,19% |
+
+- A [curva de aprendizado](resultados/aula/curva_volume.csv) passou de 24,16% de F1 em 1% do ajuste para 34,94% em 60% e 35,02% em 100%. O histórico agregado ficou disponível em todas as frações. Apenas o ponto de 1% fica abaixo do tamanho heurístico da disciplina.
+- A [permutação](resultados/aula/permutacao.csv) do bloco da unidade reduziu o F1 em 28,22 pontos na validação. É dependência preditiva, sem interpretação causal. Na [auditoria de perfis](resultados/aula/ambiguidade.csv), 36.199 fichas compartilhavam entradas individuais com classificações divergentes. Com 47 entradas, foram 107.
+- A [auditoria dos 121 campos](dados/auditoria.md) documenta fontes, compatibilidade, cobertura e exclusões. Os [quatro recortes](resultados/aula/expansao.csv) usam a mesma lista de 600 unidades ausentes da união dos recortes de desenvolvimento. Há 47 positivos em 1.901 fichas novas. As 147 sem identificador válido entram só no teste geral. A curva usa o histórico de 2022–24 para definir seus próprios subgrupos, por isso as contagens por unidade devem ser comparadas somente dentro de cada arquivo.
+
+O estudo é exploratório. Para refazer os 36 treinos adicionais, use `REFAZER_VOLUME = True` ou os comandos da auditoria. O processamento nacional usa arquivos temporários de cerca de 3,3 GB além dos DBFs e painéis. O HTML e o notebook executado funcionam com os resultados agregados.
+
 ## Pergunta e recorte
 
 Entre as notificações de dengue do SINAN no Nordeste, conseguimos distinguir os registros com sinais de alarme ou dengue grave (11 e 12) dos classificados como dengue (10)? A análise é retrospectiva. Os registros podem incorporar informações posteriores ao atendimento inicial.
@@ -103,7 +120,7 @@ A segunda intensidade foi testada após examinar a primeira rodada. São compara
 
 ## Execução a partir da raiz
 
-Use Python 3.12, uv, curl com FTP, compilador C e make. Reserve cerca de 12 GB para dados e ambiente. A primeira execução exige internet para os arquivos do DATASUS e o conversor. O Git guarda apenas resultados agregados.
+Use Python 3.12, uv, curl com FTP, compilador C e make. Reserve cerca de 12 GB para a execução padrão e espaço adicional para os painéis nacionais opcionais. A primeira execução exige internet para os arquivos do DATASUS e o conversor. O Git guarda apenas resultados agregados.
 
 ```sh
 uv sync --frozen
