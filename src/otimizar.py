@@ -74,7 +74,22 @@ def penalizar(grads, param, l1, l2):
 
 
 def aprender(
-    A, y, B, z, seed, gamma, modo, passos, registro=None, *, l1=0.0, l2=0.0, largura=16
+    A,
+    y,
+    B,
+    z,
+    seed,
+    gamma,
+    modo,
+    passos,
+    registro=None,
+    *,
+    l1=0.0,
+    l2=0.0,
+    largura=16,
+    epocas=30,
+    paciencia=5,
+    checkpoints=None,
 ):
     rng = np.random.default_rng(seed)
     p = A.shape[1]
@@ -89,7 +104,7 @@ def aprender(
     step = 0
     melhor = -1
     curva = []
-    for ep in range(1, 31):
+    for ep in range(1, epocas + 1):
         idx = lotes(y, modo, rng)
         for i in idx.reshape(-1, 512)[:passos]:
             w, b, u, c = param
@@ -119,9 +134,12 @@ def aprender(
                     "parada": ap,
                 }
             )
+        # Só registra os pesos das épocas solicitadas pelo experimento.
+        if checkpoints is not None and ep in checkpoints:
+            checkpoints[ep] = [q.copy() for q in param]
         if ap > melhor:
             epoca, melhor, modelo = ep, ap, [a.copy() for a in param]
-        elif ep - epoca >= 5:
+        elif paciencia is not None and ep - epoca >= paciencia:
             break
     return modelo, curva, epoca
 
