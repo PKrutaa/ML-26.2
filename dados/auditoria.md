@@ -29,3 +29,13 @@ uv run python -m src.expansao
 ```
 
 O último comando usa arquivos temporários locais para compartilhar a matriz nacional. Os modelos de 16 neurônios mantêm os limites, a imputação e a padronização do ajuste original nas expansões. A curva refaz essas etapas em cada subamostra, com o contexto histórico previamente construído. Os lotes de 512 contêm 32 positivos. As épocas maiores permitem mais atualizações e o efeito não isola o orçamento computacional.
+
+## Piloto territorial com CNES
+
+O comando `uv run python -m src.cnes` usa os arquivos ST de dezembro de 2023 das nove UFs do Nordeste, conferidos pelos hashes de dados/cnes.sha256. Ligamos o código da unidade notificadora do SINAN ao CNES único daquela competência. Usamos apenas as 170.825 fichas do ajuste de 2024. Houve 168.575 correspondências em 6.671 unidades. As outras 2.250 fichas permanecem sem classificação. O cadastro anterior ao ano pode omitir unidades novas ou mudanças de situação.
+
+O [CNES](https://dadosabertos.saude.gov.br/dataset/cnes_estabelecimentos_cadastrados) identifica o estabelecimento. Usamos TP_UNID segundo a [tabela de tipos do Ministério da Saúde](https://www.inca.gov.br/sites/ufu.sti.inca.local/files/media/document/manual_siscan_modulo1_2021.pdf#page=24) e o grupo de NAT_JUR segundo a [CONCLA](https://concla.ibge.gov.br/images/concla/documentacao/CONCLA-TNJ2021-EstruturaDetalhada.pdf). Natureza jurídica não identifica quem pagou o atendimento.
+
+Entre hospitais gerais, as proporções dos códigos 11 e 12 foram 3,35% na administração pública, 6,41% em entidades empresariais e 4,17% nas sem fins lucrativos. Comparando públicos e empresariais dentro de municípios com pelo menos 30 fichas de cada grupo, a proporção foi maior nos públicos em 11 de 15 cidades. Escolhemos esse mínimo exploratório para reduzir o peso de amostras muito pequenas. A primeira comparação dá peso a cada ficha. A segunda dá peso igual a cada município elegível e usa uma subamostra. Os resultados podem refletir encaminhamento, cobertura e preenchimento. Não medem causalidade ou qualidade do serviço.
+
+Os seis CSVs cnes_* em resultados/aula contêm agregados. Nenhuma dessas variáveis entrou nos treinos. Um CEP com oito dígitos pode abranger vários setores. Para estudar renda do entorno, validar coordenadas históricas e cruzar com os [agregados por setor do Censo 2022](https://www.ibge.gov.br/estatisticas/sociais/saude/22827-censo-demografico-2022.html?edicao=41852). Não inferir renda do paciente a partir do endereço da unidade. Checar disponibilidade temporal antes de usar qualquer indicador em previsão.

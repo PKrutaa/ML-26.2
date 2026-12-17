@@ -1,0 +1,14 @@
+tipo,natureza,fichas,unidades,positivos,graves,fracao,com_cep
+Hospital especializado,Administração pública,2371,49,420,33,0.17714044706874738,2371
+Hospital especializado,Empresarial,594,15,64,2,0.10774410774410774,594
+Hospital especializado,Sem fins lucrativos,92,8,10,2,0.10869565217391304,92
+Hospital geral,Administração pública,45809,774,1534,160,0.03348686939247746,45809
+Hospital geral,Empresarial,11739,151,753,38,0.06414515716841299,11739
+Hospital geral,Sem fins lucrativos,6858,106,286,19,0.041703120443277925,6858
+Outros,Administração pública,17755,849,517,24,0.02911855815263306,17755
+Outros,Empresarial,7374,251,53,2,0.007187415242744779,7374
+Outros,Pessoa física,11,9,0,0,0.0,11
+Outros,Sem fins lucrativos,113,11,5,0,0.04424778761061947,113
+Pronto atendimento,Administração pública,33947,233,2001,221,0.05894482575779892,33947
+Pronto atendimento,Empresarial,7,2,1,0,0.14285714285714285,7
+UBS ou centro,Administração pública,41905,4213,395,20,0.00942608280634769,41905
