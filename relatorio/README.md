@@ -8,7 +8,7 @@ Entre as notificações de dengue, em que medida sintomas gerais, condições pr
 
 **Resultado inicial.** A MLP teve o maior F1 no teste de 2023, com 11,36%. Detectou 294 dos 2.226 casos de interesse. A baixa sensibilidade limita a aplicação prática. O experimento não sustenta decisões clínicas individuais.
 
-**Atualização.** No Nordeste em 2025, o F1 do alvo combinado chegou a 32,35% com o histórico da unidade. As páginas finais mostram a transferência para o Paraná e o teste separado de dengue grave. As seções iniciais preservam o experimento de 2022–2023.
+**Atualização.** A rede com histórico da unidade alcançou 32,35% de F1 no Nordeste em 2025. As três últimas páginas documentam a revisão do pré-processamento, os novos treinos e a avaliação em outros estados. As seções iniciais preservam o experimento de 2022–2023.
 
 ## 2. Fonte e população
 
@@ -226,3 +226,74 @@ Sorteamos unidades inteiras com reposição 2.000 vezes, mantendo os mesmos serv
 Quando a classe positiva é exclusivamente dengue grave, os casos com alarme passam a negativos. Só 172 fichas de 2023 tinham código 12. A rede específica encontrou 15 dos 202 casos graves no Nordeste, com F1 de 6,45%, e 7 dos 197 no Paraná, com F1 de 3,88%. O resultado de 32,35% não pode ser atribuído à detecção exclusiva de dengue grave.
 
 A contribuição mais sólida desta rodada é mostrar como a informação disponível, a instituição notificadora e a região influenciam a classificação. O desempenho continua insuficiente para decisões clínicas.
+
+## 4.5. Treinamento multianual e seis experimentos
+
+Esta etapa amplia a comparação anterior. Usamos 2021 apenas para compor o histórico de 2022. O ajuste com dois anos inclui todas as 174.380 fichas elegíveis de 2022 e as mesmas 58.800 fichas de 2023 do experimento de um ano. Para decidir quando parar, mantivemos as mesmas 14.700 fichas de 2023. Assim evitamos que um desfecho da validação reapareça nos agregados do ano seguinte usados no ajuste. O F1 de 2024 define o corte e a configuração. A prevalência real é preservada na avaliação.
+
+Para comparar perdas com a mesma implementação, reescrevemos a rede em NumPy com Adam, 16 unidades ReLU, saída sigmoide, passo 0,003, lotes de 512 e no máximo 30 épocas. Restauramos a melhor AP após cinco épocas sem melhora. A perda focal multiplica a entropia cruzada por (1 − p da classe correta) elevado a γ. O gradiente foi conferido por diferenças finitas. Com 43 entradas são 721 parâmetros com vieses, exigindo 7.210 exemplos pela regra da disciplina.
+
+| Comparação em 2024 · média de três sementes | F1 |
+|---|---:|
+| Um ano, histórico anual, 32 positivos por lote | 21,75% |
+| Dois anos, histórico anual | 21,51% |
+| Dois anos, histórico mensal | 22,78% |
+| Mensal e perda focal, γ = 2 | 23,11% |
+| Mensal e SMOTENC, razão 1 para 15 | 20,09% |
+| Mensal e SMOTENC, razão 1 para 3 | 18,78% |
+| Anual com sorotipos | 18,79% |
+| Mensal com sorotipos | 20,40% |
+
+O histórico mensal adiciona seno e cosseno do mês e volumes da unidade e do município de 1, 3 e 12 meses atrás. O volume usa registros antes do filtro pelo alvo. Atrasos de digitação podem tornar esses totais indisponíveis em tempo real. O SMOTENC gera exemplos apenas no ajuste e respeita os indicadores categóricos. É uma alternativa aos lotes com proporção fixa. A comparação também muda a composição dos lotes.
+
+Os indicadores de sorotipo usam proporções da UF no ano anterior e cobertura de tipagem. Só 1,11% das fichas elegíveis de 2022 e 3,76% das de 2023 informaram sorotipo. Não usamos o exame individual na entrada. A cobertura baixa e a seleção de quem realiza exame limitam a interpretação das proporções.
+
+## 4.5. Auditoria do pré-processamento
+
+A transformação ocorre depois de separar ajuste, parada e avaliação. Há 233.180 fichas no ajuste de dois anos. Encontramos 561 valores ausentes em 361 fichas, incluindo 25 idades e 326 registros de sexo. Dez entradas estavam ausentes em cada um dos 21 campos binários de sintomas, condições e exames. As medianas são aprendidas no ajuste. Em variáveis binárias, a mediana coincide com a moda neste recorte.
+
+Nas rodadas anteriores, comparações de uma idade ausente com limites numéricos produziam zeros nas faixas. Identificamos a inconsistência em 25 fichas de ajuste. Na revisão, primeiro preenchemos a idade com a mediana de 28 anos e depois criamos as faixas. Repetimos o procedimento para dias. A mediana muda conforme a amostra. Padronizamos as 43 colunas por média e desvio do próprio ajuste. Verificamos média zero, desvio unitário e ausência de valores não finitos após a transformação.
+
+### O tamanho da amostra faz diferença?
+
+Na validação de 2024 comparamos seis protocolos, três sementes cada, com perda focal de γ = 2. A amostra equilibrada mantém os 4.277 positivos e sorteia o mesmo número de negativos sem reposição. Os demais treinos usam lotes com 32 positivos de 512. O tamanho da amostra também altera o número de atualizações por época.
+
+| Sorteio no ajuste | Fichas | Precisão | Recall | F1 médio |
+|---|---:|---:|---:|---:|
+| Estratificado de 10% | 23.318 | 17,92% | 25,36% | 20,95% |
+| Estratificado de 25% | 58.295 | 18,54% | 25,62% | 21,40% |
+| Estratificado de 50% | 116.590 | 20,23% | 26,34% | 22,80% |
+| Aleatório simples de 25% | 58.295 | 20,63% | 25,40% | 22,75% |
+| Equilibrado 50/50 | 8.554 | 19,26% | 28,96% | 23,08% |
+| Todo o ajuste | 233.180 | 21,96% | 24,33% | 23,04% |
+
+O empate entre 50/50 e todo o ajuste esconde custos distintos. A amostra equilibrada recupera mais positivos com menor precisão. A diferença de 0,04 ponto de F1 é pequena diante da dispersão das sementes, de 1,61 e 1,14 pontos, respectivamente.
+
+### Cinco dobras agrupadas por unidade
+
+Removemos do ajuste de 2022–23 as unidades avaliadas em cada dobra de 2024. Mantivemos seus agregados históricos. Os limites vieram da validação de 2023. A média de F1 subiu de 18,04% para 19,24% na comparação com a rede anual de um ano, mas variou entre 12,10% e 33,73%. O novo modelo venceu em apenas duas das cinco dobras. O diagnóstico não equivale a validação aninhada independente.
+
+## 4.5. Atualização e limites de transferência
+
+Acrescentamos 70% de 2024 ao ajuste de 2022–23, totalizando 418.705 registros. Dividimos o restante em 36.606 para parada e 36.606 para limiar. O F1 médio com histórico mensal foi 42,29% internamente. Essas fichas pertencem à mesma temporada de parte do treino. Esse valor não estima o desempenho em outro ano.
+
+Congelamos configurações no commit 0f38f43 antes da avaliação em Goiás. A rede de três anos com entropia cruzada foi escolhida por validação. A versão focal chamou atenção após a leitura de Goiás. Por isso fizemos uma confirmação adicional com pesos e cortes fixos em Minas Gerais e Espírito Santo. Usamos estatísticas locais históricas, sem treinar pesos com esses estados.
+
+| F1 de 2025 com modelos congelados | Nordeste | GO | MG | ES |
+|---|---:|---:|---:|---:|
+| Rede anterior | 32,35% | 35,53% | 29,77% | 22,90% |
+| Três anos, mensal, entropia cruzada | 34,05% | 30,50% | 26,91% | 20,77% |
+| Três anos, mensal, perda focal | 34,75% | 35,50% | 27,77% | 22,34% |
+
+O ganho no Nordeste não se repetiu nos demais estados. Nessas comparações mantivemos o tratamento anterior das faixas para não alterar os artefatos congelados. A etapa abaixo mede o efeito da correção após a avaliação externa. Seus resultados são exploratórios.
+
+### Revisão final da preparação · Nordeste de 2025
+
+| Estratégia de ajuste | Precisão | Recall | F1 | Falsos alertas |
+|---|---:|---:|---:|---:|
+| Completo, entropia cruzada | 33,83% | 33,77% | 33,80% | 1.604 |
+| Completo, focal | 33,14% | 35,30% | 34,18% | 1.729 |
+| Aleatório simples 25%, focal | 25,83% | 41,02% | 31,70% | 2.860 |
+| Equilibrado 50/50, entropia cruzada | 23,64% | 44,52% | 30,89% | 3.491 |
+
+A seleção pelo F1 interno da revisão manteve o treino completo com entropia cruzada. No Nordeste, a versão focal apresentou valor ligeiramente maior em 2025. Esse resultado não autoriza selecionar um novo vencedor pelo teste. A recomendação é manter a distribuição natural na avaliação, informar o custo em falsos alertas e distinguir o alvo combinado de dengue grave isolada. O uso clínico individual permanece sem validação.

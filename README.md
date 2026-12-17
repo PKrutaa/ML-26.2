@@ -6,6 +6,23 @@ Entre as notificações de dengue, quanto os sintomas gerais, as condições pre
 
 [Relatório em PDF](relatorio/dengue.pdf) · [Relatório em Markdown](relatorio/README.md) · [Origem e dicionário dos dados](dados/README.md) · [Métricas externas](resultados/teste.csv)
 
+## Preparação revisada e resultados multianuais
+
+Comece pelo [notebook 21 de pré-processamento](notebooks/21_preparo_amostra.ipynb). O ajuste de dois anos tinha 561 valores ausentes em 361 fichas. A revisão preenche idade e dias antes de construir as faixas. As 43 entradas são imputadas e padronizadas com estatísticas apenas do ajuste. A [auditoria](resultados/preparo.csv) confere as transformações. As rodadas históricas preservam a ordem original para comparação.
+
+Nos treinos revisados de três anos, usar todo o ajuste com entropia cruzada venceu na seleção interna. O F1 de 2025 no Nordeste ficou em 33,80%. A variante focal atingiu 34,18% e a amostra equilibrada com entropia cruzada atingiu 30,89%. As quatro regiões já eram conhecidas nessa revisão. [Resultados por região](resultados/revisao_2025.csv).
+
+| Etapa | Notebook |
+|---|---|
+| Fontes e agregados mensais defasados | [16 · Painel](notebooks/16_painel.ipynb) |
+| Treino multianual, perda focal, SMOTENC e sorotipos | [17 · Comparação](notebooks/17_comparacao.ipynb) |
+| Cinco dobras separadas por unidade | [18 · Grupos](notebooks/18_grupos.ipynb) |
+| Inclusão de 2024 e congelamento dos cortes | [19 · Atualização](notebooks/19_atualizacao.ipynb) |
+| Comparação em Goiás e Nordeste | [20 · Avaliação](notebooks/20_goias.ipynb) |
+| Aleatorização, imputação, escala e seis amostras | [21 · Auditoria](notebooks/21_preparo_amostra.ipynb) |
+| Transferência para MG e ES com pesos congelados | [22 · Confirmação](notebooks/22_confirmacao.ipynb) |
+| Revisão da ordem de imputação e das faixas | [23 · Sensibilidade](notebooks/23_revisao.ipynb) |
+
 ## Balanceamento e transferência regional · SINAN 2022–2025
 
 No Nordeste de 2025, a MLP com histórico agregado do município e da unidade do ano anterior teve F1 de **32,35%**, contra 21,27% da rede anterior. O alvo combina sinais de alarme e dengue grave. **Dengue grave isolada teve F1 de 6,45%** em outro experimento. Os resultados são retrospectivos. O histórico pode refletir encaminhamentos e padrões de preenchimento.
@@ -64,7 +81,7 @@ As rotinas reutilizáveis ficam em [src](src). Para explorar todos os nós, abra
 
 ## Reprodução
 
-Usamos Python 3.12, uv, curl com FTP, compilador C (cc) e make em macOS. Reserve cerca de 8 GB para ambiente e dados. Na raiz do projeto, execute em ordem.
+Usamos Python 3.12, uv, curl com FTP, compilador C (cc) e make em macOS. Reserve cerca de 12 GB para ambiente e dados. Na raiz do projeto, execute em ordem.
 
 ```sh
 uv sync --frozen
