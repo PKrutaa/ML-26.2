@@ -130,7 +130,9 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False, painel=None):
     fluxo = {"arquivo": len(d)}
     # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
     ufs = [b"41"] if parana else [str(i).encode() for i in range(21, 30)]
-    if painel == "GO":
+    if painel == "SE":
+        ufs = [b"31", b"32"]
+    elif painel == "GO":
         ufs = [b"52"]
     d = d[d.SG_UF_NOT.isin(ufs)].copy()
     fluxo[painel or ("Paraná" if parana else "Nordeste")] = len(d)
@@ -194,6 +196,6 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False, painel=None):
             "auditoria",
         ]
     if painel is not None:
-        extras += ["mes", "SOROTIPO"]
+        extras += ["mes", "SOROTIPO", "SG_UF_NOT"]
         fluxo["volumes"] = volumes
     return d[["idade", "sexo", *BINARIOS, *extras, "classe"]], fluxo

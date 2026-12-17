@@ -85,6 +85,8 @@ def gerar(regiao="NE"):
             )
             # Este campo é exclusivo do agrupamento e não pode ser preditor.
             x["grupo"] = d.ID_UNIDADE
+            if regiao == "SE":
+                x["uf_avaliacao"] = d.SG_UF_NOT
             x["ano"] = ano
             x.to_pickle(D / f"painel_{regiao}{ano}.pkl")
         ant = d[["fechado", "ID_MUNICIP", "ID_UNIDADE", "classe", "SOROTIPO"]].copy()
