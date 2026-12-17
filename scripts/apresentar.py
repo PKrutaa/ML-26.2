@@ -85,6 +85,22 @@ tela(
     "distribuicao",
 )
 
+tela(
+    """<h2>As 43 entradas da MLP</h2>
+    <div class="dupla">
+    <div><h3>31 da ficha individual</h3>
+    <p><b>6 de perfil.</b> Idade, sexo e quatro indicadores de idade abaixo de 5, 12, 18 e 60 anos.</p>
+    <p><b>21 clínicas.</b> Doze sinais e sintomas, como febre e vômitos, sete comorbidades, leucopenia e prova do laço.</p>
+    <p><b>4 de tempo.</b> Dias entre os primeiros sintomas e a notificação e três indicadores de atraso de pelo menos 2, 4 e 7 dias.</p></div>
+    <div><h3>12 de contexto local</h3>
+    <p><b>2 de sazonalidade.</b> Seno e cosseno representam o mês no ciclo anual.</p>
+    <p><b>4 do ano anterior.</b> Volume de fichas e proporção de casos com alarme ou gravidade na unidade de saúde e no município.</p>
+    <p><b>6 de volume mensal.</b> Quantas notificações a unidade e o município registraram há 1, 3 e 12 meses.</p></div></div>""",
+    "Os dois modelos usam as mesmas 43 entradas. Uma ficha gera vários indicadores. Por exemplo, uma pessoa de 10 anos atende aos cortes abaixo de 12, 18 e 60 anos. Para a sazonalidade, o seno e o cosseno mantêm dezembro próximo de janeiro. Suavizamos as taxas anuais com a média regional. Para uma notificação de abril de 2025, as contagens mensais vêm de março de 2025, janeiro de 2025 e abril de 2024, em cada um dos dois níveis geográficos. São meses específicos, sem acumular os intervalos. Aplicamos transformações logarítmicas aos volumes, às taxas e ao intervalo até a notificação.",
+    f"{sinan}, variáveis usadas na MLP e na CART",
+    "tecnica entradas",
+)
+
 idade = dados("extremos").loc["Idade (anos)"]
 tela(
     f"""<h2>Como preparamos as fichas?</h2>
@@ -106,7 +122,7 @@ tela(
     <div><h3>Pesos e vieses</h3>
     <p>Camada oculta<br><b>(43 + 1) × 16 = 704</b></p>
     <p>Camada de saída<br><b>(16 + 1) × 1 = 17</b></p>
-    <p>Na aproximação da disciplina, usamos o total de parâmetros para estimar a dimensão VC.<br><b>d<sub>VC</sub> ≈ 704 + 17 = 721</b></p></div></div>
+    <p><b>d<sub>VC</sub> ≈ 704 + 17 = 721</b></p></div></div>
     <p>A regra de ouro sugere pelo menos <b>10 × 721 = 7.210 exemplos</b>. Usamos <b>418.705 fichas</b> para treinar a rede.</p>""",
     "Cada neurônio oculto recebe as 43 variáveis e tem um viés próprio. O neurônio de saída recebe os 16 valores da camada oculta e também tem um viés. As reticências omitem parte dos neurônios no desenho. A sigmoide gera um escore. O limiar escolhido na validação foi 0,4078. O teorema de aproximação universal motiva testar uma camada oculta não linear suficientemente larga, sem garantir que 16 seja o melhor número. O total de 721 parâmetros é exato. A estimativa de VC e a regra de dez vezes são heurísticas e não garantem generalização.",
     "Arquitetura da rede na comparação principal, SINAN de 2022 a 2024",
@@ -117,15 +133,14 @@ fichas = int(dados("ajuste").loc["MLP", ["VP", "VN", "FP", "FN"]].sum())
 por_epoca = fichas // lote
 executadas = int(curva.index.max())
 tela(
-    f"""<h2>Entradas e treinamento da rede neural</h2>
+    f"""<h2>Quando paramos de treinar a rede?</h2>
     <div class="graf"><div><h3>Precisão média (AP) por época</h3>{graficos.aprendizado(curva)}</div>
-    <div><h3>As 43 entradas da MLP</h3>
-    <p><b>6</b> para idade, sexo e quatro faixas de idade.</p>
-    <p><b>21</b> variáveis clínicas, como febre, vômitos, diabetes e leucopenia.</p>
-    <p><b>4</b> sobre o tempo entre os primeiros sintomas e a notificação.</p>
-    <p><b>12</b> sobre a época do ano e o histórico da unidade e do município.</p></div></div>
-    <p>Treinamos por <b>{executadas} épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época. Foram {n(executadas * por_epoca)} atualizações. A validação atingiu o pico na <b>época {epoca}</b>, sem sinal persistente de sobreajuste.</p>""",
-    "A rede tem 43 entradas, 16 neurônios ocultos com ReLU e uma saída sigmoide. As seis entradas pessoais são idade, sexo e quatro indicadores de idade abaixo de 5, 12, 18 e 60 anos. As 21 clínicas incluem 12 sinais e sintomas, sete comorbidades, leucopenia e prova do laço. Usamos o logaritmo de um mais o número de dias e indicadores de pelo menos 2, 4 e 7 dias. O contexto reúne duas variáveis sazonais, quatro taxas e volumes históricos e seis contagens da unidade e do município de 1, 3 e 12 meses atrás. Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
+    <div><h3>Treinamento da MLP</h3>
+    <p>Treinamos por <b>{executadas} épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época. Foram {n(executadas * por_epoca)} atualizações.</p>
+    <p>A precisão média na validação atingiu <b>{pct(curva.parada.max())} na época {epoca}</b>.</p>
+    <p>Após cinco épocas sem melhora, recuperamos os pesos da melhor época.</p></div></div>
+    <p>As curvas de treino e validação não se afastam de forma persistente. Não há uma época clara de início de sobreajuste.</p>""",
+    "Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
     "SINAN, treino de 2022 a 2024 e validação de parada de 2024",
     "tecnica",
 )
@@ -204,7 +219,7 @@ tela(
     "consulta",
 )
 
-assert len(paginas) == 11
+assert len(paginas) == 12
 html = (
     Path("scripts/slides.html").read_text().replace("<!-- telas -->", "".join(paginas))
 )
