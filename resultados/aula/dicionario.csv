@@ -1,0 +1,122 @@
+campo,decisao,2018,2019,2020,2021,2022,2023,2024,2025
+ACIDO_PEPT,Individuais,1,1,1,1,1,1,1,1
+ALRM_ABDOM,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_HEMAT,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_HEPAT,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_HIPOT,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_LETAR,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_LIQ,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_PLAQ,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_SANG,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ALRM_VOM,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+ANO_NASC,Geografia ou data redundante,4,4,4,4,4,4,4,4
+ARTRALGIA,Individuais,1,1,1,1,1,1,1,1
+ARTRITE,Individuais,1,1,1,1,1,1,1,1
+AUTO_IMUNE,Individuais,1,1,1,1,1,1,1,1
+CEFALEIA,Individuais,1,1,1,1,1,1,1,1
+CLASSI_FIN,Alvo,2,2,2,2,2,2,2,2
+CLINC_CHIK,Investigação posterior,1,1,1,1,1,1,1,1
+COMPLICA,Legado ou complicação,1,1,1,1,1,1,1,1
+COMUNINF,Investigação posterior,6,6,6,6,6,6,6,6
+CONJUNTVIT,Individuais,1,1,1,1,1,1,1,1
+CON_FHD,Legado ou complicação,1,1,1,1,1,1,1,1
+COPAISINF,Investigação posterior,4,4,4,4,4,4,4,4
+COUFINF,Investigação posterior,2,2,2,2,2,2,2,2
+CRITERIO,Investigação posterior,1,1,1,1,1,1,1,1
+CS_ESCOL_N,Auditar disponibilidade e equidade,2,2,2,2,2,2,2,2
+CS_FLXRET,Administrativos,1,1,1,1,1,1,1,1
+CS_GESTANT,Auditar disponibilidade e equidade,1,1,1,1,1,1,1,1
+CS_RACA,Auditar disponibilidade e equidade,1,1,1,1,1,1,1,1
+CS_SEXO,Individuais,1,1,1,1,1,1,1,1
+DIABETES,Individuais,1,1,1,1,1,1,1,1
+DOENCA_TRA,Investigação posterior,1,1,1,1,1,1,1,1
+DOR_COSTAS,Individuais,1,1,1,1,1,1,1,1
+DOR_RETRO,Individuais,1,1,1,1,1,1,1,1
+DT_ALRM,Sinal ou data que revela o alvo,8,8,8,8,8,8,8,8
+DT_CHIK_S1,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_CHIK_S2,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_DIGITA,Administrativos,8,8,8,8,8,8,8,8
+DT_ENCERRA,Recorte e encerramento,8,8,8,8,8,8,8,8
+DT_GRAV,Sinal ou data que revela o alvo,8,8,8,8,8,8,8,8
+DT_INTERNA,Internação e desfecho,8,8,8,8,8,8,8,8
+DT_INVEST,Investigação posterior,8,8,8,8,8,8,8,8
+DT_NOTIFIC,Tempo e contexto,8,8,8,8,8,8,8,8
+DT_NS1,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_OBITO,Internação e desfecho,8,8,8,8,8,8,8,8
+DT_PCR,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_PRNT,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_SIN_PRI,Tempo e contexto,8,8,8,8,8,8,8,8
+DT_SORO,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+DT_VIRAL,Exames sem garantia de disponibilidade,8,8,8,8,8,8,8,8
+EPISTAXE,Legado ou complicação,1,1,1,1,1,1,1,1
+EVIDENCIA,Legado ou complicação,1,1,1,1,1,1,1,1
+EVOLUCAO,Internação e desfecho,1,1,1,1,1,1,1,1
+EXANTEMA,Individuais,1,1,1,1,1,1,1,1
+FEBRE,Individuais,1,1,1,1,1,1,1,1
+FLXRECEBI,Administrativos,7,7,7,7,7,7,7,7
+GENGIVO,Legado ou complicação,1,1,1,1,1,1,1,1
+GRAV_AST,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_CONSC,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_CONV,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_ENCH,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_EXTRE,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_HEMAT,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_HIPOT,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_INSUF,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_MELEN,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_METRO,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_MIOC,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_ORGAO,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_PULSO,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_SANG,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+GRAV_TAQUI,Sinal ou data que revela o alvo,1,1,1,1,1,1,1,1
+HEMATOLOG,Individuais,1,1,1,1,1,1,1,1
+HEMATURA,Legado ou complicação,1,1,1,1,1,1,1,1
+HEPATOPAT,Individuais,1,1,1,1,1,1,1,1
+HIPERTENSA,Individuais,1,1,1,1,1,1,1,1
+HISTOPA_N,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+HOSPITALIZ,Internação e desfecho,1,1,1,1,1,1,1,1
+ID_AGRAVO,Administrativos,5,5,5,5,5,5,5,5
+ID_MN_RESI,Auditar disponibilidade e equidade,6,6,6,6,6,6,6,6
+ID_MUNICIP,Tempo e contexto,6,6,6,6,6,6,6,6
+ID_OCUPA_N,Auditar disponibilidade e equidade,6,6,6,6,6,6,6,6
+ID_PAIS,Auditar disponibilidade e equidade,4,4,4,4,4,4,4,4
+ID_REGIONA,Geografia ou data redundante,8,8,8,8,8,8,8,8
+ID_RG_RESI,Geografia ou data redundante,8,8,8,8,8,8,8,8
+ID_UNIDADE,Tempo e contexto,7,7,7,7,7,7,7,7
+IMUNOH_N,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+LACO,Individuais,1,1,1,1,1,1,1,1
+LACO_N,Legado ou complicação,1,1,1,1,1,1,1,1
+LEUCOPENIA,Individuais,1,1,1,1,1,1,1,1
+MANI_HEMOR,Legado ou complicação,1,1,1,1,1,1,1,1
+METRO,Legado ou complicação,1,1,1,1,1,1,1,1
+MIALGIA,Individuais,1,1,1,1,1,1,1,1
+MIGRADO_W,Administrativos,1,1,1,1,1,1,1,1
+MUNICIPIO,Internação e desfecho,6,6,6,6,6,6,6,6
+NAUSEA,Individuais,1,1,1,1,1,1,1,1
+NDUPLIC_N,Administrativos,1,1,1,1,1,1,1,1
+NU_ANO,Geografia ou data redundante,4,4,4,4,4,4,4,4
+NU_IDADE_N,Individuais,4,4,4,4,4,4,4,4
+PETEQUIAS,Legado ou complicação,1,1,1,1,1,1,1,1
+PETEQUIA_N,Individuais,1,1,1,1,1,1,1,1
+PLAQ_MENOR,Legado ou complicação,7,7,7,7,7,7,7,7
+PLASMATICO,Legado ou complicação,1,1,1,1,1,1,1,1
+RENAL,Individuais,1,1,1,1,1,1,1,1
+RESUL_NS1,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RESUL_PCR_,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RESUL_PRNT,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RESUL_SORO,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RESUL_VI_N,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RES_CHIKS1,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+RES_CHIKS2,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+SANGRAM,Legado ou complicação,1,1,1,1,1,1,1,1
+SEM_NOT,Geografia ou data redundante,6,6,6,6,6,6,6,6
+SEM_PRI,Geografia ou data redundante,6,6,6,6,6,6,6,6
+SG_UF,Auditar disponibilidade e equidade,2,2,2,2,2,2,2,2
+SG_UF_NOT,Recorte e encerramento,2,2,2,2,2,2,2,2
+SOROTIPO,Exames sem garantia de disponibilidade,1,1,1,1,1,1,1,1
+TPAUTOCTO,Investigação posterior,1,1,1,1,1,1,1,1
+TP_NOT,Administrativos,1,1,1,1,1,1,1,1
+TP_SISTEMA,Administrativos,1,1,1,1,1,1,1,1
+UF,Internação e desfecho,2,2,2,2,2,2,2,2
+VOMITO,Individuais,1,1,1,1,1,1,1,1
