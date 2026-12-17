@@ -74,6 +74,33 @@ A seleção por F1 médio na validação de 2024 favoreceu L2 de 0,0001 com indi
 
 [Resultados individuais](resultados/aula/regularizacao.csv) · [Grade e cálculo dos gaps](src/regularizacao.py) · [Gradientes](src/otimizar.py). Para repetir, defina `REFAZER_REGULARIZACAO = True` na seção 5.10.
 
+## Largura da camada oculta
+
+As seções 5.13 a 5.16 comparam 16, 32, 64 e 128 neurônios em 96 treinos. Mantivemos lotes, sementes, parada antecipada e uma camada oculta. A escala inicial dos pesos de saída varia com o inverso da raiz da largura. Para cada ano, conjunto de entradas e L2, exigimos ganho de F1 médio sobre 16 neurônios sem aumento em nenhum dos dois gaps absolutos médios.
+
+| L2 | Entradas | Neurônios | F1 val. 2024 (%) | F1 teste 2025 (%) | Gap erro (p.p.) | Gap F1 (p.p.) |
+|---|---|---:|---:|---:|---:|---:|
+| 0,0001 | Base | 16 | 41,43 | 34,40 | 1,62 | 4,04 |
+| 0,0001 | Base | 32 | 42,52 | 33,61 | 2,27 | 6,67 |
+| 0,0001 | Base | 64 | 42,43 | 35,18 | 1,67 | 5,15 |
+| 0,0001 | Base | 128 | 42,71 | 34,26 | 1,86 | 6,54 |
+| 0,0001 | Indicadores | 16 | 42,36 | 35,02 | 1,70 | 4,57 |
+| 0,0001 | Indicadores | 32 | 42,10 | 34,97 | 1,74 | 5,59 |
+| 0,0001 | Indicadores | 64 | 42,18 | 34,48 | 1,87 | 5,98 |
+| 0,0001 | Indicadores | 128 | 42,90 | 34,75 | 1,87 | 6,53 |
+| 0,00001 | Base | 16 | 42,03 | 34,53 | 1,40 | 4,37 |
+| 0,00001 | Base | 32 | 41,90 | 34,09 | 1,75 | 6,59 |
+| 0,00001 | Base | 64 | 41,56 | 34,15 | 1,82 | 7,05 |
+| 0,00001 | Base | 128 | 42,33 | 33,72 | 1,82 | 9,63 |
+| 0,00001 | Indicadores | 16 | 42,03 | 34,72 | 1,81 | 5,35 |
+| 0,00001 | Indicadores | 32 | 42,30 | 34,27 | 1,72 | 6,74 |
+| 0,00001 | Indicadores | 64 | 42,34 | 33,33 | 1,72 | 9,10 |
+| 0,00001 | Indicadores | 128 | 42,08 | 33,75 | 2,03 | 9,97 |
+
+Em 2025 nenhuma ampliação atingiu os três critérios. A rede de 64 neurônios sem indicadores com L2 de 0,0001 obteve o maior F1 médio de teste, mas aumentou os dois gaps frente à referência de 16 com as mesmas entradas. Em 2024 apenas 128 neurônios sem indicadores com L2 de 0,00001 atenderam à regra, sem repetição no ano seguinte.
+
+A segunda intensidade foi testada após examinar a primeira rodada. São comparações retrospectivas. Use `REFAZER_LARGURAS = True` para recalcular os dois arquivos. [Código](src/largura.py) · [L2 de 0,0001](resultados/aula/largura.csv) · [L2 de 0,00001](resultados/aula/largura_leve.csv)
+
 ## Execução a partir da raiz
 
 Use Python 3.12, uv, curl com FTP, compilador C e make. Reserve cerca de 12 GB para dados e ambiente. A primeira execução exige internet para os arquivos do DATASUS e o conversor. O Git guarda apenas resultados agregados.
