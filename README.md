@@ -52,6 +52,28 @@ A MLP combinada venceu nas duas validações, mas ficou abaixo da base nos teste
 
 [Implementação](src/tratamentos.py) · [Métricas por ano, fase e semente](resultados/aula/tratamentos.csv). Para repetir, altere `REFAZER_TRATAMENTOS` para `True` no notebook.
 
+## Regularização e generalização da MLP
+
+Nas seções 5.9 a 5.12 comparamos nove configurações, com 43 ou 47 entradas, em três sementes e dois anos de teste. Os 108 treinos mantêm a parada antecipada. A penalização incide nos pesos das duas camadas, sem os vieses. Para Elastic Net dividimos 0,0001 igualmente entre L1 e L2.
+
+**Teste de 2025.** Médias das três sementes. O gap de erro equivale a Eout − Ein e o de F1 a F1 do ajuste − F1 do teste. Usamos o mesmo limiar por treino, fixado na validação. Os F1 estão em porcentagem e os gaps em pontos percentuais.
+
+| Penalização | F1 base | Gap erro | Gap F1 | F1 com indicadores | Gap erro | Gap F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Sem penalidade | 33,92 | 1,55 | 5,30 | 34,68 | 1,75 | 4,79 |
+| L1 1e-5 | 33,77 | 1,50 | 5,54 | 34,61 | 1,72 | 5,36 |
+| L1 1e-4 | 34,13 | 1,89 | 4,47 | 34,38 | 1,77 | 4,50 |
+| L1 1e-3 | 32,35 | 1,61 | -0,18 | 32,28 | 1,90 | 0,87 |
+| L2 1e-5 | 34,53 | 1,40 | 4,37 | 34,72 | 1,81 | 5,35 |
+| L2 1e-4 | 34,40 | 1,62 | 4,04 | 35,02 | 1,70 | 4,57 |
+| L2 1e-3 | 33,44 | 2,12 | 2,58 | 34,59 | 1,72 | 1,95 |
+| L2 1e-2 | 30,46 | 1,84 | -1,84 | 31,54 | 1,66 | -1,62 |
+| Elastic Net | 33,92 | 2,02 | 4,76 | 34,66 | 1,67 | 4,71 |
+
+A seleção por F1 médio na validação de 2024 favoreceu L2 de 0,0001 com indicadores. Em 2025 o ganho de 0,34 ponto percentual sobre o mesmo conjunto de entradas sem penalização veio de uma das três sementes. Na janela anterior essa configuração ficou abaixo do controle. Em 2023, a validação selecionou L2 de 0,00001 sem indicadores, que obteve 20,30% no teste de 2024 frente a 20,55% da base. O histórico de consultas aos dois testes torna as conclusões exploratórias.
+
+[Resultados individuais](resultados/aula/regularizacao.csv) · [Grade e cálculo dos gaps](src/regularizacao.py) · [Gradientes](src/otimizar.py). Para repetir, defina `REFAZER_REGULARIZACAO = True` na seção 5.10.
+
 ## Execução a partir da raiz
 
 Use Python 3.12, uv, curl com FTP, compilador C e make. Reserve cerca de 12 GB para dados e ambiente. A primeira execução exige internet para os arquivos do DATASUS e o conversor. O Git guarda apenas resultados agregados.
