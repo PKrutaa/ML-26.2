@@ -1,4 +1,4 @@
-"""MLP 16 ReLU, Adam e focal loss binária com gradiente explícito."""
+"""MLP com uma camada ReLU, Adam e focal loss binária com gradiente explícito."""
 
 from pathlib import Path
 
@@ -73,13 +73,15 @@ def penalizar(grads, param, l1, l2):
             grads[j] += 2 * l2 * param[j]
 
 
-def aprender(A, y, B, z, seed, gamma, modo, passos, registro=None, *, l1=0.0, l2=0.0):
+def aprender(
+    A, y, B, z, seed, gamma, modo, passos, registro=None, *, l1=0.0, l2=0.0, largura=16
+):
     rng = np.random.default_rng(seed)
     p = A.shape[1]
     param = [
-        rng.normal(size=(p, 16)) * np.sqrt(2 / p),
-        np.zeros(16),
-        rng.normal(size=16) / 4,
+        rng.normal(size=(p, largura)) * np.sqrt(2 / p),
+        np.zeros(largura),
+        rng.normal(size=largura) / np.sqrt(largura),
         np.zeros(1),
     ]
     m = [np.zeros_like(q) for q in param]

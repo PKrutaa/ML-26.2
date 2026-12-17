@@ -43,7 +43,7 @@ def preparar(ano, cenario):
     return partes
 
 
-def ensaio(partes, ano, cenario, nome, seed):
+def ensaio(partes, ano, cenario, nome, seed, largura=16):
     (A, y), (B, z), (C, v), (T, r) = partes
     l1, l2 = GRADE[nome]
     rede, _, ep = aprender(
@@ -57,6 +57,7 @@ def ensaio(partes, ano, cenario, nome, seed):
         len(A) // 512,
         l1=l1,
         l2=l2,
+        largura=largura,
     )
     pc = inferir(C, rede)
     t = limiar((v > 10).astype(int), pc)
