@@ -101,6 +101,22 @@ tela(
 curva = dados("aprendizado")
 epoca = curva.parada.idxmax()
 tela(
+    f"""<h2>Arquitetura da MLP e dimensão VC</h2>
+    <div class="graf"><div>{graficos.arquitetura()}</div>
+    <div><h3>Pesos e vieses</h3>
+    <p>Camada oculta<br><b>(43 + 1) × 16 = 704</b></p>
+    <p>Camada de saída<br><b>(16 + 1) × 1 = 17</b></p>
+    <p>Na aproximação da disciplina, usamos o total de parâmetros para estimar a dimensão VC.<br><b>d<sub>VC</sub> ≈ 704 + 17 = 721</b></p></div></div>
+    <p>A regra de ouro sugere pelo menos <b>10 × 721 = 7.210 exemplos</b>. Usamos <b>418.705 fichas</b> para treinar a rede.</p>""",
+    "Cada neurônio oculto recebe as 43 variáveis e tem um viés próprio. O neurônio de saída recebe os 16 valores da camada oculta e também tem um viés. As reticências omitem parte dos neurônios no desenho. A sigmoide gera um escore. O limiar escolhido na validação foi 0,4078. O teorema de aproximação universal motiva testar uma camada oculta não linear suficientemente larga, sem garantir que 16 seja o melhor número. O total de 721 parâmetros é exato. A estimativa de VC e a regra de dez vezes são heurísticas e não garantem generalização.",
+    "Arquitetura da rede na comparação principal, SINAN de 2022 a 2024",
+    "tecnica",
+)
+lote = 512
+fichas = int(dados("ajuste").loc["MLP", ["VP", "VN", "FP", "FN"]].sum())
+por_epoca = fichas // lote
+executadas = int(curva.index.max())
+tela(
     f"""<h2>Entradas e treinamento da rede neural</h2>
     <div class="graf"><div><h3>Precisão média (AP) por época</h3>{graficos.aprendizado(curva)}</div>
     <div><h3>As 43 entradas da MLP</h3>
@@ -108,8 +124,8 @@ tela(
     <p><b>21</b> variáveis clínicas, como febre, vômitos, diabetes e leucopenia.</p>
     <p><b>4</b> sobre o tempo entre os primeiros sintomas e a notificação.</p>
     <p><b>12</b> sobre a época do ano e o histórico da unidade e do município.</p></div></div>
-    <p>A MLP tem 721 parâmetros, 16 neurônios ocultos com ReLU e uma saída sigmoide. O pico de validação ocorreu na <b>época {epoca}</b>. As curvas não indicam sobreajuste persistente.</p>""",
-    "A rede tem 43 entradas, 16 neurônios ocultos com ReLU e uma saída sigmoide. As seis entradas pessoais são idade, sexo e quatro indicadores de idade abaixo de 5, 12, 18 e 60 anos. As 21 clínicas incluem 12 sinais e sintomas, sete comorbidades, leucopenia e prova do laço. Usamos o logaritmo de um mais o número de dias e indicadores de pelo menos 2, 4 e 7 dias. O contexto reúne duas variáveis sazonais, quatro taxas e volumes históricos e seis contagens da unidade e do município de 1, 3 e 12 meses atrás. O teorema de aproximação universal motiva uma camada oculta não linear suficientemente larga. Escolhemos 16 neurônios para limitar a complexidade. Contando os vieses, (43 + 1) × 16 + 17 dá 721 parâmetros. A aproximação didática da dimensão VC sugere 7.210 fichas pela regra de dez vezes esse valor. Temos 418.705. É uma heurística. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
+    <p>Treinamos por <b>{executadas} épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época. Foram {n(executadas * por_epoca)} atualizações. A validação atingiu o pico na <b>época {epoca}</b>, sem sinal persistente de sobreajuste.</p>""",
+    "A rede tem 43 entradas, 16 neurônios ocultos com ReLU e uma saída sigmoide. As seis entradas pessoais são idade, sexo e quatro indicadores de idade abaixo de 5, 12, 18 e 60 anos. As 21 clínicas incluem 12 sinais e sintomas, sete comorbidades, leucopenia e prova do laço. Usamos o logaritmo de um mais o número de dias e indicadores de pelo menos 2, 4 e 7 dias. O contexto reúne duas variáveis sazonais, quatro taxas e volumes históricos e seis contagens da unidade e do município de 1, 3 e 12 meses atrás. Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
     "SINAN, treino de 2022 a 2024 e validação de parada de 2024",
     "tecnica",
 )
@@ -188,7 +204,7 @@ tela(
     "consulta",
 )
 
-assert len(paginas) == 10
+assert len(paginas) == 11
 html = (
     Path("scripts/slides.html").read_text().replace("<!-- telas -->", "".join(paginas))
 )

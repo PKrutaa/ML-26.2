@@ -109,3 +109,46 @@ def arvores():
                 if png := saida.get("data", {}).get("image/png"):
                     return imagem("".join(png), "Primeiros níveis da CART podada")
     raise ValueError("O notebook precisa conter a figura das árvores.")
+
+
+def arquitetura():
+    """Grafo da MLP totalmente conectada. As reticências omitem nós intermediários."""
+    fig, ax = plt.subplots(figsize=(7.9, 4.4))
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+    ax.set(xlim=(-0.44, 2.44), ylim=(-3.35, 3.75))
+    ax.axis("off")
+    camadas = [
+        ([2, 1, 0, -2], ["1", "2", "3", "43"], AZUL, "43 entradas", "Variáveis"),
+        ([1.8, 0.8, -0.2, -2.2], ["1", "2", "3", "16"], VERDE, "16 neurônios", "ReLU"),
+        ([0], ["1"], TINTA, "1 saída", "Sigmoide"),
+    ]
+    for x, (ys, rotulos, cor, titulo, tipo) in enumerate(camadas):
+        if x:
+            for origem in camadas[x - 1][0]:
+                for destino in ys:
+                    ax.plot(
+                        [x - 1, x], [origem, destino], color="#7896b5", lw=1.5, zorder=0
+                    )
+        ax.scatter([x] * len(ys), ys, s=810, color=cor, zorder=2)
+        for y, numero in zip(ys, rotulos):
+            ax.text(
+                x,
+                y,
+                numero,
+                ha="center",
+                va="center",
+                fontsize=14,
+                color="white",
+                weight="bold",
+            )
+        if x < 2:
+            ax.text(
+                x, ys[-1] + 1, "⋮", ha="center", va="center", fontsize=22, color=cor
+            )
+        ax.text(x, 3.15, titulo, ha="center", fontsize=16, color=cor, weight="bold")
+        ax.text(x, 2.65, tipo, ha="center", fontsize=14, color=TINTA)
+    ax.text(2, -0.95, "Escore de 0 a 1", ha="center", color=TINTA, fontsize=14)
+    return salvar(
+        fig,
+        "MLP totalmente conectada com 43 entradas, 16 neurônios ocultos ReLU e uma saída sigmoide",
+    )
