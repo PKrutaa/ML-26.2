@@ -64,7 +64,16 @@ def sintetizar(A, y, pre, nomes, seed, razao):
     return nova, Y.astype(int)
 
 
-def aprender(A, y, B, z, seed, gamma, modo, passos, registro=None):
+def penalizar(grads, param, l1, l2):
+    """Gradiente de l1*sum(abs(w)) + l2*sum(w²), sem penalizar vieses."""
+    for j in (0, 2):
+        if l1:
+            grads[j] += l1 * np.sign(param[j])
+        if l2:
+            grads[j] += 2 * l2 * param[j]
+
+
+def aprender(A, y, B, z, seed, gamma, modo, passos, registro=None, *, l1=0.0, l2=0.0):
     rng = np.random.default_rng(seed)
     p = A.shape[1]
     param = [
@@ -87,6 +96,8 @@ def aprender(A, y, B, z, seed, gamma, modo, passos, registro=None):
             g = gradiente(H @ u + c, y[i], gamma) / len(i)
             dh = g[:, None] * u * (H > 0)
             grads = [x.T @ dh, dh.sum(axis=0), H.T @ g, g.sum(keepdims=True)]
+            if l1 or l2:
+                penalizar(grads, param, l1, l2)
             step += 1
             for j, delta in enumerate(grads):
                 m[j] = 0.9 * m[j] + 0.1 * delta
