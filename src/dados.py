@@ -12,6 +12,7 @@ BRUTOS = Path("dados/brutos")
 BASE = "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/"
 VERSAO = "f4b567e1248ae97f97f7c528e935c102da6bcd83"
 HASHES = {
+    2021: "40ebda6829d71fbae10d722ec0828989b51971dca5cc3d901fdba17fefaa759c",
     2025: "87831a1ee61d03d0f83dcb788c23b1a5cfd938ec22f7e44313833e9eb6445d29",
     2024: "cd66ee77271a9718c81ef0b78f60d906087d9cc61e1b1ced15719227cde5d59a",
     2022: "1a5a3a1be0d63c8b179abe63aa1c3b3296336c6dc9e2ce78a867c17591a955c6",
@@ -100,7 +101,7 @@ def ler_dbf(arquivo, campos):
     return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
 
 
-def extrair(ano, ampliado=False, *, contexto=False, parana=False):
+def extrair(ano, ampliado=False, *, contexto=False, parana=False, painel=None):
     campos = BINARIOS + [
         "DT_NOTIFIC",
         "SG_UF_NOT",
@@ -120,6 +121,8 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False):
             "ALRM_HIPOT",
             "GRAV_PULSO",
         ]
+    if painel is not None:
+        campos.append("SOROTIPO")
     arquivo = BRUTOS / f"DENGBR{ano % 100}.dbf"
     if not contexto or not arquivo.exists():
         arquivo = converter(ano)
@@ -127,10 +130,21 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False):
     fluxo = {"arquivo": len(d)}
     # Códigos das nove UFs do Nordeste, segundo a UF de notificação.
     ufs = [b"41"] if parana else [str(i).encode() for i in range(21, 30)]
+    if painel == "GO":
+        ufs = [b"52"]
     d = d[d.SG_UF_NOT.isin(ufs)].copy()
-    fluxo["Paraná" if parana else "Nordeste"] = len(d)
+    fluxo[painel or ("Paraná" if parana else "Nordeste")] = len(d)
     for k in campos:
         d[k] = d[k].str.decode("ascii").str.strip()
+    if painel is not None:
+        # Contamos notificações antes do filtro de classe, inclusive descartadas.
+        d["mes"] = pd.to_datetime(
+            d.DT_NOTIFIC, format="%Y%m%d", errors="coerce"
+        ).dt.month
+        volumes = {
+            chave: d.groupby([chave, "mes"]).size()
+            for chave in ["ID_UNIDADE", "ID_MUNICIP"]
+        }
     d = d[
         d.DT_NOTIFIC.str.startswith(str(ano)) & d.CLASSI_FIN.isin(["10", "11", "12"])
     ].copy()
@@ -179,4 +193,7 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False):
             "fechado",
             "auditoria",
         ]
+    if painel is not None:
+        extras += ["mes", "SOROTIPO"]
+        fluxo["volumes"] = volumes
     return d[["idade", "sexo", *BINARIOS, *extras, "classe"]], fluxo
