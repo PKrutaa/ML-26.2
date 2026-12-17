@@ -12,7 +12,7 @@ doc = nbformat.read("notebooks/Dengue.ipynb", as_version=4)
 paginas = []
 for cel in doc.cells:
     if cel.cell_type == "markdown":
-        if not cel.source.startswith(("### Como interpretar", "### O efeito")):
+        if not cel.source.startswith(("### Como interpretar a curva", "### O efeito")):
             paginas.append([])
         paginas[-1].append(md(cel.source))
         continue
