@@ -31,7 +31,7 @@ A escolha pela validação favoreceu o modelo completo em ambos os desenhos. Os 
 
 ## Reprodução
 
-Execute a preparação original e os painéis extras da seção 5.17. Use unzip com suporte a Deflate64 para o CNEFE da Bahia. Os arquivos intermediários ficam em dados/brutos e dados/processados e não são versionados.
+Execute o notebook principal e gere os painéis adicionais com `uv run python -m src.ampliar`. Use unzip com suporte a Deflate64 para o CNEFE da Bahia. Os arquivos intermediários ficam em dados/brutos e dados/processados e não são versionados.
 
 ```sh
 uv run python -m src.escala_br
@@ -41,4 +41,4 @@ uv run python -m src.estrutura
 uv run python -m src.reserva
 ```
 
-As saídas agregadas estão em resultados/aula. O notebook lê essas tabelas por padrão. Para recalcular, selecione REFAZER_CNES na seção 5.23.
+As saídas agregadas estão em resultados/aula. Os comandos acima reproduzem o estudo complementar.
