@@ -36,3 +36,33 @@ def test_atraso_longo_nao_e_inversao():
         pd.DataFrame({"dias": [0, 1, 30, 307, -1]}), np.arange(5)
     )
     assert indices.tolist() == [0, 1, 2, 3]
+
+
+def test_protocolo_completo():
+    df = pd.read_csv("resultados/aula/tratamentos.csv")
+    assert len(df) == 112
+    chave = ["ano", "modelo", "seed", "cenario"]
+    assert not df.duplicated(chave + ["fase"]).any()
+    assert df.groupby(chave).limiar.nunique().eq(1).all()
+    assert df.groupby(chave).fase.nunique().eq(2).all()
+    assert df.p.eq(
+        np.where(df.cenario.isin(["Indicadores", "Combinado"]), 47, 43)
+    ).all()
+    assert df.n_ajuste.eq(np.where(df.ano == 2025, 418705, 225830)).all()
+    assert np.allclose(df.f1, 2 * df.VP / (2 * df.VP + df.FP + df.FN))
+    for ano, n in [(2024, 244037), (2025, 70314)]:
+        sub = df.query("ano==@ano and fase=='teste'")
+        assert sub[["VP", "VN", "FP", "FN"]].sum(axis=1).eq(n).all()
+    anterior = pd.read_csv("resultados/aula/variantes.csv").query(
+        "criterio=='F1' and cenario=='Base'"
+    )
+
+    def assinatura(t):
+        return t.set_index(["ano", "modelo", "seed", "fase"])[
+            ["VP", "FP", "FN", "VN", "f1", "limiar"]
+        ].sort_index()
+
+    for cenario in ["Base", "Datas"]:
+        pd.testing.assert_frame_equal(
+            assinatura(anterior), assinatura(df[df.cenario.eq(cenario)])
+        )
