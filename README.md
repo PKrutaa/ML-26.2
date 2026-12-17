@@ -6,7 +6,19 @@ Entre as notificações de dengue, quanto os sintomas gerais, as condições pre
 
 [Relatório em PDF](relatorio/dengue.pdf) · [Relatório em Markdown](relatorio/README.md) · [Origem e dicionário dos dados](dados/README.md) · [Métricas externas](resultados/teste.csv)
 
-## Resultado final · SINAN 2022–2025
+## Balanceamento e transferência regional · SINAN 2022–2025
+
+No Nordeste de 2025, a MLP com histórico agregado do município e da unidade do ano anterior teve F1 de **32,35%**, contra 21,27% da rede anterior. O alvo combina sinais de alarme e dengue grave. **Dengue grave isolada teve F1 de 6,45%** em outro experimento. Os resultados são retrospectivos. O histórico pode refletir encaminhamentos e padrões de preenchimento.
+
+A validação de 2024 escolheu 32 positivos em cada lote de 512. A CART teve F1 de validação superior ao da MLP. Na avaliação geográfica inédita do Paraná de 2025, com histórico local de 2024, a CART atingiu 25,51% e a MLP escolhida atingiu 21,17%. O Nordeste de 2025 já havia sido analisado e passou a ter caráter exploratório nesta rodada.
+
+![Balanceamento e transferência](resultados/transferencia.png)
+
+[11 · Literatura e vazamento](notebooks/11_literatura.ipynb) · [12 · Lotes](notebooks/12_lotes.ipynb) · [13 · Código 12 e CART](notebooks/13_grave.ipynb) · [14 · Transferência](notebooks/14_transferencia.ipynb) · [15 · Incerteza](notebooks/15_incerteza.ipynb)
+
+[Resultados regionais](resultados/transferencia.csv) · [Grade de validação](resultados/medias_lotes.csv) · [Bootstrap de unidades](resultados/incerteza.csv)
+
+## Rodada anterior · SINAN 2022–2025
 
 No teste independente de 2025, a MLP livre recuperou 534 de 2.428 notificações com alarme ou gravidade. Seu F1 passou de 11,72% na versão original para **21,27%**. Usar apenas leucopenia atingiu 20,96%. A diferença pequena e a baixa sensibilidade limitam as conclusões.
 

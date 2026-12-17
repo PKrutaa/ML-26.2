@@ -26,3 +26,9 @@ O arquivo oficial DENGBR24.dbc fica no mesmo diretório FTP. O notebook 08 usa o
 ## Confirmação final
 
 O notebook 09 reaproveita DENGBR23.dbc para escolher os novos limiares. O notebook 10 reserva DENGBR25.dbc do mesmo diretório para [teste final](../resultados/teste_2025.csv). A unidade é a notificação em todos os anos. Os arquivos anuais são versões congeladas por hash em src/dados.py. A reamostragem é exclusiva do treino e não altera as contagens dos testes.
+
+## Estudos de balanceamento e transferência regional
+
+Os notebooks 11 a 15 reutilizam os DBFs criados nas etapas anteriores. Em 2023 e 2024 consideramos somente notificações encerradas dentro do mesmo ano. O recorte de 2025 permanece igual ao do notebook 10. A avaliação de transferência usa UF 41 (Paraná) em 2025, com histórico de 2024 do próprio estado. Nenhum registro do Paraná foi usado para ajustar pesos, cortes ou hiperparâmetros.
+
+ID_UNIDADE e ID_MUNICIP servem para formar quatro indicadores históricos agregados do ano anterior e para a análise por unidade. Os códigos individuais não entram em X. CS_ESCOL_N e CS_GESTANT e o indicador de idade de 7 a 12 anos compõem o bloco de perfil avaliado. ALRM_HIPOT e GRAV_PULSO aparecem somente na auditoria de preenchimento. Os arquivos pkl em dados/processados são artefatos locais gerados pelos notebooks. Não abra arquivos pkl de terceiros.

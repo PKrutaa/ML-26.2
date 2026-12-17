@@ -8,7 +8,7 @@ Entre as notificações de dengue, em que medida sintomas gerais, condições pr
 
 **Resultado inicial.** A MLP teve o maior F1 no teste de 2023, com 11,36%. Detectou 294 dos 2.226 casos de interesse. A baixa sensibilidade limita a aplicação prática. O experimento não sustenta decisões clínicas individuais.
 
-**Atualização.** Nas etapas finais, novos campos elevaram o F1 da MLP de 11,72% para 21,27% no teste de 2025. As três últimas páginas comparam as versões. As seções iniciais preservam o experimento de 2022–2023.
+**Atualização.** No Nordeste em 2025, o F1 do alvo combinado chegou a 32,35% com o histórico da unidade. As páginas finais mostram a transferência para o Paraná e o teste separado de dengue grave. As seções iniciais preservam o experimento de 2022–2023.
 
 ## 2. Fonte e população
 
@@ -166,3 +166,63 @@ O cenário livre manteve o peso 1 e usou limiar 0,61256. O de cobertura escolheu
 ![Métricas no último ano](../resultados/teste_2025.png)
 
 A MLP livre obteve o maior F1, apenas 0,31 ponto percentual acima de usar leucopenia isoladamente. Entre os 1.858 positivos sem leucopenia, a cobertura passou de 4,90% para 20,40% com peso extra. Esse ganho veio com 5.038 falsos positivos, contra 2.059 da versão livre. O F1 favorece a versão livre, mas não resolve qual custo de erro seria aceitável. A baixa detecção de casos graves impede recomendar uso clínico.
+
+## 4.5. Literatura e auditoria de vazamento
+
+O [artigo 2 da dissertação de Zayatz, UEM, 2022](https://pgp.uem.br/dissertacoes/2022_joao-carlos-zayatz.pdf/%40%40download/file/2022_JO%C3%83O%20CARLOS%20ZAYATZ.pdf) avaliou notificações do Paraná. O modelo 3, com Naive Bayes, atingiu F1 de 98,4% para a classe grave. O quadro 2 inclui variáveis específicas de alarme e gravidade. O autor discute o preenchimento condicional dessas variáveis. Esse desempenho mede uma tarefa de classificação de fichas completas.
+
+No Nordeste, em 2024, verificamos apenas se ALRM_HIPOT ou GRAV_PULSO tinha resposta sim ou não. Havia resposta em todos os 8.718 positivos elegíveis e em apenas 713 de 235.319 negativos. A própria presença de uma resposta revela parte do processo de classificação. Esses campos e a máscara de preenchimento ficaram fora de todos os modelos.
+
+O [estudo pediátrico no Nordeste](https://pmc.ncbi.nlm.nih.gov/articles/PMC12570784/) analisou 288 pacientes internados com alarme ou gravidade e combinou informações do SINAN com prontuários. Motivou o teste de um indicador de idade de 7 a 12 anos. Os exames detalhados e datados usados pelos autores não constam da nossa matriz.
+
+O [estudo nacional de 2000–2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4975787/) motivou a investigação de escolaridade e variação regional. Nossa hipótese adicional foi que perfis de atendimento e registro podem persistir entre anos. Usamos volume e proporção de casos com alarme ou gravidade do município e da unidade de notificação no ano anterior. A taxa é (positivos + 30 × taxa regional)/(volume + 30). Usamos somente fichas encerradas naquele ano. O código da unidade não entra na rede.
+
+O [estudo de choque por dengue no Vietnã](https://pmc.ncbi.nlm.nih.gov/articles/PMC9931311/) empregou SMOTE em modelos SVM. Para evitar criar valores intermediários em indicadores binários, optamos por reamostrar fichas reais. A [comparação de estratégias de balanceamento em tarefas clínicas](https://pubmed.ncbi.nlm.nih.gov/42533626/) também recomenda cautela com a calibração. As saídas aqui são escores para comparação.
+
+### Desenho da nova rodada
+
+O histórico começa em 2022. Das 73.500 fichas de 2023 encerradas no próprio ano, usamos 58.800 para ajuste e 14.700 para parada antecipada. Em 2024, 244.037 fichas encerradas no ano serviram para escolher configurações e limiares. A comparação de 2025 no Nordeste é exploratória, pois o ano já foi examinado. O Paraná de 2025 é uma avaliação geográfica nova, com agregados históricos locais de 2024.
+
+## 4.5. Balanceamento e comparação regional
+
+Foram 90 ajustes da MLP para o alvo combinado e 36 para dengue grave isolada. Mantivemos os conjuntos de avaliação nas proporções originais. Cada lote de 512 contém 32, 64, 128 ou 256 positivos, ou segue a distribuição natural com ou sem pesos inversos. Cada classe é percorrida em ordem aleatória antes de repetir registros. A quantidade de atualizações por época é constante.
+
+O melhor F1 médio de validação em três sementes foi 22,56%, com 32 positivos por lote e histórico da unidade. A mesma composição de lote com atributos clínicos e demográficos básicos alcançou 18,01%. Com histórico, a proporção natural obteve 21,84% e a divisão meio a meio, 22,12%. Portanto, a inclusão do contexto apresentou o maior ganho.
+
+A rede selecionada tem 35 entradas e 16 unidades ocultas. São 593 parâmetros, exigindo 5.930 exemplos pela aproximação do curso. A semente fixa 42 selecionou a época 14 por AP, com limite de 40 épocas e paciência de seis. A poda da CART em cinco dobras escolheu α de 0,0001 e 21 folhas. A árvore alcançou F1 de 25,36% na validação, acima da rede. Mantivemos ambas para avaliação.
+
+![F1 por proporção, contexto e região](../resultados/transferencia.png)
+
+| F1 do alvo combinado em 2025 | Nordeste | Paraná |
+|---|---:|---:|
+| MLP anterior | 21,27% | 13,55% |
+| MLP com histórico, lote natural | 30,68% | 22,28% |
+| MLP com histórico, metade positiva | 30,24% | 25,44% |
+| MLP com histórico, 32 positivos | 32,35% | 21,17% |
+| CART com histórico | 30,74% | 25,51% |
+
+O histórico pode refletir encaminhamento para serviços de referência e práticas de preenchimento. O sinal pode desaparecer quando o serviço muda ou não é conhecido. Os resultados não justificam usar o identificador da unidade como indicador de risco biológico.
+
+## 4.5. O que a rede consegue detectar?
+
+A pergunta principal usa códigos 11 e 12 em conjunto. Abaixo, os indicadores são para essa classe. A última coluna restringe a contagem aos casos de código 12.
+
+| Região e modelo | Acurácia | Precisão | Recall | F1 | Graves detectados |
+|---|---:|---:|---:|---:|---:|
+| Nordeste · MLP anterior | 94,38% | 20,59% | 21,99% | 21,27% | 55 de 202 |
+| Nordeste · MLP nova | 94,32% | 27,47% | 39,33% | 32,35% | 106 de 202 |
+| Nordeste · CART | 94,51% | 27,22% | 35,30% | 30,74% | 82 de 202 |
+| Paraná · MLP nova | 94,36% | 24,94% | 18,39% | 21,17% | 60 de 197 |
+| Paraná · CART | 94,16% | 26,90% | 24,27% | 25,51% | 71 de 197 |
+
+No Nordeste, a rede passou de 534 para 955 acertos positivos e de 2.059 para 2.522 falsos alertas. O aumento de F1 veio acompanhado de 463 falsos positivos adicionais. A troca do ano de treino também distingue a rede anterior da atual. Para isolar o histórico, a rede clínica de 2023 com os mesmos lotes teve F1 de 20,60% no Nordeste, comparado a 32,35% com o contexto.
+
+### Incerteza entre unidades
+
+Sorteamos unidades inteiras com reposição 2.000 vezes, mantendo os mesmos serviços em cada comparação pareada. No Nordeste, a diferença de F1 frente à MLP anterior foi de 11,07 pontos percentuais, com intervalo descritivo de 95% de 7,03 a 15,22. No Paraná, a diferença foi de 7,62 pontos, de 2,20 a 12,58. A vantagem de usar 32 positivos em vez de 256 mudou de sinal entre regiões. Os intervalos não incluem incerteza do treino ou da seleção.
+
+### Experimento separado com código 12
+
+Quando a classe positiva é exclusivamente dengue grave, os casos com alarme passam a negativos. Só 172 fichas de 2023 tinham código 12. A rede específica encontrou 15 dos 202 casos graves no Nordeste, com F1 de 6,45%, e 7 dos 197 no Paraná, com F1 de 3,88%. O resultado de 32,35% não pode ser atribuído à detecção exclusiva de dengue grave.
+
+A contribuição mais sólida desta rodada é mostrar como a informação disponível, a instituição notificadora e a região influenciam a classificação. O desempenho continua insuficiente para decisões clínicas.
