@@ -105,3 +105,27 @@ def test_cortes_externos():
     m = t.merge(c, on="nome")
     np.testing.assert_allclose(m.limiar_x, m.limiar_y)
     assert (t.detectados_graves <= t.graves).all()
+
+
+def test_imputacao_antes_de_faixas():
+    from src.amostra import sortear, transformar
+    from src.painel import BASE, HIST, MES
+
+    d = pd.DataFrame(0.0, index=range(4), columns=BASE + HIST + MES)
+    d["classe"] = [10, 10, 10, 12]
+    d["idade"] = [28, 29, 80, np.nan]
+    x = transformar(d, d.loc[:2, ["idade", "dias"]].median())
+    assert x.loc[3, "idade"] == 29 and x.loc[3, "idade_60"] == 1
+    i = sortear(d, d.index.to_numpy(), "equilibrada", 42)
+    assert len(np.unique(i)) == 2 and d.loc[i, "classe"].eq(12).sum() == 1
+
+
+def test_escalas_e_amostras():
+    r = pd.read_csv("resultados/preparo.csv")
+    assert len(r) == 43 and r.ausentes_depois.sum() == 0
+    assert np.allclose(r.media_padrao, 0, atol=1e-7)
+    assert np.allclose(r.desvio_padrao, 1, atol=1e-7)
+    amostras = pd.read_csv("resultados/amostras.csv")
+    b = amostras[amostras.amostra == "equilibrada"]
+    assert len(amostras) == 18 and (b.n == 2 * b.positivos).all()
+    assert (amostras.VP + amostras.FN == 8718).all()

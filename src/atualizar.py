@@ -11,7 +11,7 @@ from src.otimizar import R, aprender, inferir
 from src.painel import ler, matriz
 
 
-def atualizar(bloco, gamma, seed):
+def atualizar(bloco, gamma, seed, *, amostra=None):
     d = ler(2022, 2023, 2024)
     ultimo = d[d.ano == 2024]
     ajuste, resto = train_test_split(
@@ -21,19 +21,35 @@ def atualizar(bloco, gamma, seed):
         resto, test_size=0.5, stratify=d.classe.loc[resto], random_state=42
     )
     a = np.r_[d.index[d.ano < 2024], ajuste]
-    X = matriz(d, bloco)
+    tipo = "32"
+    if amostra is not None:
+        from src.amostra import sortear, transformar
+
+        assert bloco == "mes"
+        a = sortear(d, a, amostra, seed)
+        medianas = d.loc[a, ["idade", "dias"]].median()
+        X = transformar(d, medianas)
+        if amostra == "equilibrada":
+            tipo = "natural"
+    else:
+        X = matriz(d, bloco)
+    assert 10 * ((X.shape[1] + 2) * 16 + 1) <= len(a)
     y = d.classe.gt(10).to_numpy().astype(int)
     pre = escala().fit(X.loc[a])
     A, B = pre.transform(X.loc[a]), pre.transform(X.loc[b])
     with threadpool_limits(limits=1):
         param, hist, epoca = aprender(
-            A, y[a], B, y[b], seed, gamma, "32", len(a) // 512
+            A, y[a], B, y[b], seed, gamma, tipo, len(a) // 512
         )
         p = inferir(pre.transform(X.loc[c]), param)
         t = limiar(y[c], p)
         fit = metricas(y[a], inferir(A, param), t)
     nome = f"3_{bloco}_32_{gamma}_0"
-    if seed == 42:
+    if amostra is not None:
+        nome = f"corrigida_{amostra}_{gamma}"
+        if seed == 42:
+            joblib.dump((pre, param, medianas, hist), R / f"{nome}.joblib")
+    elif seed == 42:
         joblib.dump((pre, param, bloco, hist), R / f"final_{nome}.joblib")
     return {
         "nome": nome,
