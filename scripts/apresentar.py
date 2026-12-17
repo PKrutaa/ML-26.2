@@ -114,6 +114,21 @@ tela(
     f"{sinan}, análise das fichas de treino",
 )
 
+fichas = int(dados("ajuste").loc["MLP", ["VP", "VN", "FP", "FN"]].sum())
+validacao = quantidade - fichas - total
+assert validacao == 2 * val.loc["MLP", ["VP", "VN", "FP", "FN"]].sum()
+tela(
+    f"""<h2>Como dividimos as {n(quantidade)} fichas?</h2>
+    <p>Separamos os dados por ano para avaliar se os modelos reconheciam os casos de interesse em um período posterior ao treino.</p>
+    <table><tr><th>Etapa</th><th>Período</th><th>Fichas</th><th>Proporção do total</th></tr>
+    <tr><td>Treino</td><td>2022, 2023 e 70% de 2024</td><td>{n(fichas)}</td><td><b>{pct(fichas / quantidade)}</b></td></tr>
+    <tr><td>Validação</td><td>30% de 2024</td><td>{n(validacao)}</td><td><b>{pct(validacao / quantidade)}</b></td></tr>
+    <tr><td>Teste</td><td>2025</td><td>{n(total)}</td><td><b>{pct(total / quantidade)}</b></td></tr></table>
+    <p>Dividimos a validação em dois grupos de {n(validacao / 2)} fichas. Um indicou quando parar o treino da rede. O outro serviu para escolher o limiar de classificação.</p>""",
+    "Em 2024, sorteamos os grupos mantendo a proporção das classes, com semente 42. Aproveitamos os dois anos anteriores e a maior parte de 2024 para o treino. Assim, cada decisão de validação contou com uma amostra separada. Como já consultamos os dados de 2025 em outras rodadas, os resultados desse ano são exploratórios.",
+    f"{sinan}, Nordeste de 2022 a 2025",
+)
+
 curva = dados("aprendizado")
 epoca = curva.parada.idxmax()
 tela(
@@ -129,27 +144,26 @@ tela(
     "tecnica",
 )
 lote = 512
-fichas = int(dados("ajuste").loc["MLP", ["VP", "VN", "FP", "FN"]].sum())
 por_epoca = fichas // lote
 executadas = int(curva.index.max())
 tela(
     f"""<h2>Quando paramos de treinar a rede?</h2>
     <div class="graf"><div><h3>Precisão média (AP) por época</h3>{graficos.aprendizado(curva)}</div>
-    <div><h3>Treinamento da MLP</h3>
-    <p>Definimos um limite de <b>30 épocas</b>, com <b>{por_epoca} lotes de {lote} fichas</b> por época.</p>
-    <p>A precisão média na validação atingiu <b>{pct(curva.parada.max())} na época {epoca}</b>.</p>
-    <p>Após cinco épocas sem melhora, recuperamos os pesos da melhor época.</p></div></div>
+    <div><h3>Por que lotes de 512 fichas?</h3>
+    <p>Escolhemos {lote} fichas para limitar o uso de memória e reduzir a oscilação dos gradientes em relação a lotes menores.</p>
+    <p>A seleção por classe garantiu positivos em cada lote. Fizemos <b>{por_epoca} atualizações por época</b>, com limite de 30 épocas.</p>
+    <p>O melhor resultado foi <b>{pct(curva.parada.max())} na época {epoca}</b>. Após cinco épocas sem melhora, recuperamos esses pesos.</p></div></div>
     <p>As curvas de treino e validação não se afastam de forma persistente. Não há uma época clara de início de sobreajuste.</p>""",
-    f"A parada antecipada encerrou o treino após {executadas} épocas e {n(executadas * por_epoca)} atualizações. Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
+    f"A parada antecipada encerrou o treino após {executadas} épocas e {n(executadas * por_epoca)} atualizações. O tamanho do lote limita a memória usada em cada passo. A amostragem por classe garante a presença de positivos. Escolhemos 512 como compromisso prático, sem afirmar que é o tamanho ótimo. Contamos somente lotes completos. A época 24 terminou após 19.608 atualizações. Restauramos os pesos da melhor época após cinco épocas sem melhora. Limitamos o custo a 30 épocas com parada antecipada. Usamos Adam e entropia cruzada. A AP resume o desempenho em vários limiares e difere do F1.",
     "SINAN, treino de 2022 a 2024 e validação de parada de 2024",
     "tecnica",
 )
 tela(
     f"""<h2>A poda reduziu a árvore a 53 folhas</h2>
-    <p>A CART separou as fichas pela taxa histórica da unidade de saúde. Esse corte foi o que mais reduziu a impureza de Gini na raiz.</p>
+    <div class="custo"><b>R<sub>α</sub>(T) = R(T) + α × |T|</b><p>R(T) é a impureza de Gini ponderada das folhas. |T| é o número de folhas e α é o custo por folha.</p></div>
     <div class="arvore">{graficos.arvores()}</div>
     <p>Testamos sete valores de α em cinco dobras por unidade. Com <b>α = 0,00003</b>, a árvore passou de 14.647 para 53 folhas e a profundidade caiu de 42 para 10.</p>""",
-    "Cada nó faz uma pergunta. Na primeira divisão, um ramo reuniu 2.049 positivos em 6.215 fichas, cerca de 33%. O outro ficou com 2,12%. A taxa da unidade está transformada, por isso o corte é negativo. A poda por custo e complexidade penaliza o número de folhas. Cada dobra tinha cerca de 83.741 fichas de validação. Escolhemos o alfa com a maior precisão média entre as dobras.",
+    "O algoritmo Minimal Cost-Complexity Pruning busca a subárvore de menor custo. A expressão |T| conta as folhas. Quanto maior o alfa, mais caro é manter um ramo. A primeira divisão usou a taxa histórica da unidade de saúde por ser o corte que mais reduziu a impureza de Gini. Na primeira divisão, um ramo reuniu 2.049 positivos em 6.215 fichas, cerca de 33%. O outro ficou com 2,12%. A taxa da unidade está transformada, por isso o corte é negativo. A poda por custo e complexidade penaliza o número de folhas. Cada dobra tinha cerca de 83.741 fichas de validação. Escolhemos o alfa com a maior precisão média entre as dobras.",
     "SINAN, primeiros níveis da árvore podada no treino de 2022 a 2024",
     "tecnica",
 )
@@ -209,17 +223,17 @@ tela(
 )
 
 tela(
-    f"""<h2>Quem ficou<br>sem alerta?</h2>
-    <div><strong>{n(cart.FN)} de {n(positivos)}</strong><p>casos com sinais de alarme ou dengue grave passaram sem alerta pela árvore podada em 2025.</p></div>
-    <p>Entre os {n(classes.iloc[2].sum())} casos de dengue grave, a árvore deixou passar <b>{n(classes.iloc[2, 0])}</b>.</p>
-    <p>Estudamos fichas que a equipe pode atualizar ao longo do atendimento. Esses resultados não justificam usar o modelo na triagem.</p>""",
-    "Voltando à pessoa do início, a queda da febre não garante que o risco passou. E o silêncio do modelo também não. A árvore encontrou 867 dos 2.428 casos de interesse, incluindo 80 casos graves. Para estudar previsão na chegada, precisaríamos registrar exatamente o que a equipe sabia naquele momento e acompanhar a evolução depois.",
+    f"""<h2>Conclusão</h2>
+    <p>A poda elevou o F1 da árvore de <b>{pct(teste.loc["CART inicial", "f1"])} para {pct(cart.f1)}</b>. A rede atingiu {pct(teste.loc["MLP", "f1"])} no mesmo teste.</p>
+    <p>A árvore identificou <b>{pct(cart.recall)} dos casos com alarme ou gravidade</b>. Esse desempenho é insuficiente para orientar a triagem.</p>
+    <p>O próximo passo é testar os modelos em outro período, usando apenas os dados disponíveis na primeira consulta.</p>""",
+    "A árvore podada venceu na validação e teve desempenho próximo ao da rede em 2025. A poda melhorou a generalização, mas a árvore encontrou apenas 867 dos 2.428 casos de interesse. A ficha pode mudar ao longo do atendimento. Para responder à pergunta inicial sobre o risco quando a febre baixa, precisaríamos acompanhar os pacientes desde a primeira consulta.",
     f"Teste de 2025, {sinan}",
     "fim",
     "consulta",
 )
 
-assert len(paginas) == 12
+assert len(paginas) == 13
 html = (
     Path("scripts/slides.html").read_text().replace("<!-- telas -->", "".join(paginas))
 )
