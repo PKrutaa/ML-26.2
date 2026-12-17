@@ -15,4 +15,5 @@ dependencies = [
     "threadpoolctl",
     "ruff",
     "tensorflow==2.22.0",
+    "imbalanced-learn>=0.14.2",
 ]
