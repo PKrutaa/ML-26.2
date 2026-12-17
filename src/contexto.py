@@ -58,3 +58,20 @@ def matriz(d, grupo):
     if grupo in ("unidade", "tudo"):
         x = x.join(d[["taxa_unidade", "volume_unidade"]])
     return x
+
+
+def unidade_2025(parana, fichas):
+    """Índices locais para reamostragem. Nunca retornam ao modelo."""
+    from src.dados import BRUTOS, ler_dbf
+
+    d = ler_dbf(
+        BRUTOS / "DENGBR25.dbf", ["SG_UF_NOT", "DT_NOTIFIC", "ID_UNIDADE", "CLASSI_FIN"]
+    )
+    ufs = [b"41"] if parana else [str(i).encode() for i in range(21, 30)]
+    d = d[
+        d.SG_UF_NOT.isin(ufs)
+        & d.CLASSI_FIN.isin([b"10", b"11", b"12"])
+        & d.DT_NOTIFIC.str.decode("ascii").str.startswith("2025")
+    ]
+    assert np.array_equal(d.CLASSI_FIN.astype(int).to_numpy(), fichas.classe.to_numpy())
+    return pd.factorize(d.ID_UNIDADE)[0]

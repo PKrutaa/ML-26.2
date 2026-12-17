@@ -83,3 +83,64 @@ def ajustar(grupo, modo, seed, alvo=10):
         epoca=epoca,
         **metricas(z, p, corte),
     )
+
+
+def comparar_unidades(regiao, repeticoes=2000):
+    """Bootstrap pareado de serviços inteiros. Os modelos e limiares ficam fixos."""
+    from src.contexto import unidade_2025
+
+    d = carregar(2025, regiao)
+    unidade = unidade_2025(regiao == "PR", d)
+    y = d.classe.gt(10).to_numpy()
+    n = unidade.max() + 1
+    rng = np.random.default_rng(42)
+    grade = pd.read_csv("resultados/grade_lotes.csv", float_precision="round_trip")
+    grupo, modo = grade.groupby(["grupo", "modo"]).f1.mean().idxmax()
+    nomes = ["selecionada", "natural", "meio a meio", "clínica", "anterior"]
+    por_unidade = [np.bincount(unidade[y], minlength=n)]
+    for g, m in [
+        (grupo, modo),
+        (grupo, "natural"),
+        (grupo, "256"),
+        ("base", modo),
+        ("base", "anterior"),
+    ]:
+        if m == "anterior":
+            pre, rede = joblib.load("resultados/peso_1.joblib")
+            cortes = pd.read_csv(
+                "resultados/sensibilidade.csv", float_precision="round_trip"
+            )
+            t = (
+                cortes.query("regra=='livre'")
+                .sort_values("f1", ascending=False)
+                .iloc[0]
+                .limiar
+            )
+        else:
+            pre, rede = joblib.load(f"resultados/lote_{g}_{m}_10.joblib")
+            t = grade.query("grupo==@g and modo==@m and seed==42").iloc[0].limiar
+        pred = rede.predict_proba(pre.transform(matriz(d, g)))[:, 1] >= t
+        for mask in (pred, pred & y):
+            por_unidade.append(np.bincount(unidade[mask], minlength=n))
+    contagens = np.column_stack(por_unidade)
+    # Primeira linha com a amostra observada. As demais sorteiam serviços com reposição.
+    totais = [contagens.sum(axis=0)]
+    for _ in range(repeticoes):
+        totais.append(contagens[rng.integers(n, size=n)].sum(axis=0))
+    b = np.array(totais)
+    f1 = 2 * b[:, 2::2] / (b[:, 0:1] + b[:, 1::2])
+    linhas = []
+    for j in range(1, len(nomes)):
+        delta = 100 * (f1[:, 0] - f1[:, j])
+        lo, hi = np.quantile(delta[1:], [0.025, 0.975])
+        linhas.append(
+            {
+                "regiao": regiao,
+                "unidades": n,
+                "referencia": nomes[j],
+                "delta_pp": delta[0],
+                "inferior": lo,
+                "superior": hi,
+            }
+        )
+    return linhas
