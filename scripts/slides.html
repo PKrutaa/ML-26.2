@@ -1,53 +1,59 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dengue no Nordeste · UFPB</title>
+<title>Dengue no Nordeste brasileiro | UFPB</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#16334a;background:#081f2e;font:1.95vw/1.35 system-ui;display:grid;place-items:center;min-height:100vh}
-section{position:relative;display:none;width:100vw;height:56.25vw;padding:3.1vw 5.3vw;background:#f8faf8;border-top:.6vw solid #008577}
-section.ativa{display:block}section:first-child,section:last-child{background:#102f44;color:#fff;border-color:#56d3b9}
-header{display:flex;justify-content:space-between;font-weight:650;font-size:1.22vw;text-transform:uppercase;letter-spacing:.12em;color:#007065;border-bottom:1px solid #aac9ca;padding-bottom:1.2vw}
-h2{font-size:3.95vw;line-height:1.12;letter-spacing:-.045em;margin:2.6vw 0 2vw}
-h3{font-size:1.8vw;margin:2.1vw 0 1.1vw;color:#007366}
-p{margin:1.2vw 0}
-section:first-child h2{font-size:6.2vw;margin-top:4vw}
-.pergunta{font-size:2.85vw;line-height:1.28;width:85%;margin-bottom:3.7vw}
-em{font-style:normal;color:#61e1c8}
-small{position:absolute;bottom:2.8vw;left:5.3vw;font-size:1.33vw;color:#496577}
-section:is(:first-child,:last-child) :is(header,h3,small,strong){color:#77e1d0}
-.numeros,.colunas{display:grid;grid-template-columns:repeat(3,1fr);gap:3.2vw;margin:3.1vw 0}
-.numero{border-top:.28vw solid #67baab;padding-top:1.2vw;font-size:1.62vw}
-strong,.grande{font-size:4.05vw;letter-spacing:-.045em;font-weight:730;display:block;color:#007768}
-.colunas{grid-template-columns:1fr 1fr;margin:2vw 0;gap:4.5vw}
-.grande{font-size:5.6vw;line-height:1.24;margin-top:1vw}
-section:last-child .grande{font-size:5vw;color:white;margin-top:2.5vw}
-.modelos>div{padding:1.4vw 2vw;background:#e1efed;border-top:.35vw solid #008577;font-size:1.78vw}
-.modelos h3{margin:0 0 .5vw}.modelos strong{font-size:3.1vw;color:#16334a}
-dl{display:grid;grid-template-columns:1fr auto;margin:0}dd,dt{padding:.72vw 0;border-bottom:1px solid #c3d5d4}dd{text-align:right;font-weight:650}
-aside{border-left:.43vw solid #e39834;padding:.8vw 1.6vw;font-size:1.9vw;font-weight:560;margin-top:2.6vw}
-table{width:100%;border-collapse:collapse;margin:2.3vw 0;font-variant-numeric:tabular-nums;font-size:1.82vw}
-td,th{text-align:right;padding:.92vw 1.2vw;border-bottom:1px solid #b7d0cd}th{text-align:left}
-thead{background:#16394d;color:white}tbody tr:last-child{background:#d4eee7;font-weight:700}
-.linha{display:grid;grid-template-columns:30vw 1fr 8vw;gap:1.5vw;align-items:center;margin:1.2vw 0;font-size:1.65vw}
-.trilho{background:#dce9e6}.trilho i{display:block;background:#008577;height:1.5vw}.linha b{text-align:right}
-nav{position:fixed;bottom:1vw;right:2vw;display:flex;gap:.55vw}
-button{background:#21475e;color:white;border:1px solid #578494;border-radius:50%;width:3.3vw;height:3.3vw;font-size:1.95vw;cursor:pointer}
-button:hover{background:#007367}
+body{margin:0;background:#122134;display:grid;min-height:100vh;place-items:center;font:2.12vw/1.32 "Helvetica Neue",Arial,sans-serif;color:#142338}
+section{position:relative;width:100vw;height:56.25vw;padding:5vw 6vw;display:none;background:linear-gradient(120deg,#defbff,#f6fdff 55%,#cef7ff)}
+section.ativa{display:block}
+.foto{position:absolute;top:0;bottom:0;right:0;background-size:100vw auto;background-position:right top;mask-image:linear-gradient(to right,transparent,black 7%)}
+article{position:relative;display:flex;flex-direction:column;justify-content:space-evenly;height:100%}
+h1,h2,h3,p{margin:0;text-wrap:pretty}
+h1,h2{color:#101a28;line-height:1.02;letter-spacing:-.045em}
+h1{font-size:5.85vw;margin-top:6vw}
+h2{font-size:4vw;margin-bottom:1vw}
+h3{font-size:2.55vw;letter-spacing:-.02em;margin-bottom:.8vw}
+b,strong,h3{color:#304bc6}
+strong{font-size:5.65vw;line-height:1.08;letter-spacing:-.05em}
+footer{position:absolute;bottom:2.15vw;left:6vw;font-size:1.14vw;color:#344966}
+a{color:inherit}
+.capa article{width:35vw;justify-content:flex-start}
+.capa p{font-size:1.45vw}
+.capa b{background:#4259de;color:white;border-radius:3vw;padding:.5vw 1.55vw;align-self:flex-start;margin-top:2.3vw}
+.capa .foto{width:62.4%}
+.clinica .foto{width:42%}
+.clinica article{width:52vw}
+.fim .foto{width:52%}
+.fim article{width:41vw}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:5vw}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:1.05vw .75vw;border-bottom:1px solid #95c8d8}
+th{font-size:1.8vw;color:#304bc6}
+:is(td,th):first-child{text-align:left}
+.limpeza td:first-child{width:27%;color:#304bc6;font-weight:bold}
+.limpeza td{text-align:left}
+nav{position:fixed;right:1vw;bottom:1vw}
+button{background:#2846cc;color:white;border:0;border-radius:2em;font-size:16px;padding:5px 11px;cursor:pointer}
+dialog{border:none;max-width:680px;font-size:22px;padding:35px;color:#172740}
+dialog p{margin:20px 0}
 @media(min-aspect-ratio:16/9){body{min-height:0;overflow:hidden}main{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--scale,1))}}
 @page{size:1280px 720px;margin:0}
-@media print{body,main{display:block!important;position:static!important;transform:none!important;overflow:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{display:block!important;break-after:page;break-inside:avoid}section:last-child{break-after:auto}nav{display:none}}
+@media print{body,main{display:block!important;position:static!important;transform:none!important;overflow:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{display:block!important;break-after:page;break-inside:avoid}section:last-child{break-after:auto}nav,dialog{display:none!important}}
 </style></head><body><main><!-- telas --></main>
-<nav><button aria-label="Anterior" onclick="mudar(-1)">←</button><button aria-label="Próximo" onclick="mudar(1)">→</button></nav>
+<nav><button onclick="notas()">Notas (N)</button> <button aria-label="Anterior" onclick="mudar(-1)">←</button> <button aria-label="Próximo" onclick="mudar(1)">→</button></nav>
+<dialog><div></div><button onclick="painel.close()">Fechar</button></dialog>
 <script>
-const paginas=[...document.querySelectorAll("section")];
+const paginas=[...document.querySelectorAll("section")],painel=document.querySelector('dialog');
 let atual=1;
 function limite(i){return Math.max(1,Math.min(paginas.length,i))}
 function mudar(d){location.hash=limite(atual+d)}
+function notas(){if(painel.open)painel.close();else painel.showModal()}
 function mostrar(){
  atual=limite(parseInt(location.hash.slice(1))||1);
  paginas.forEach((p,j)=>p.classList.toggle("ativa",j===atual-1));
+ painel.firstChild.innerHTML=paginas[atual-1].querySelector('template').innerHTML;
  document.documentElement.style.setProperty("--scale",Math.min(1,innerHeight*16/(innerWidth*9)));
 }
 onresize=onhashchange=mostrar;mostrar();
-onkeydown=e=>{if(["ArrowRight","PageDown"," "].includes(e.key))mudar(1);if(["ArrowLeft","PageUp"].includes(e.key))mudar(-1)}
+onkeydown=e=>{if(e.key.toLowerCase()==="n")notas();if(["ArrowRight","PageDown"," "].includes(e.key))mudar(1);if(["ArrowLeft","PageUp"].includes(e.key))mudar(-1)}
 </script></body></html>

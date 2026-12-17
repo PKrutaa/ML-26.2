@@ -4,7 +4,9 @@
 
 [Apresentação em PDF](relatorio/apresentacao.pdf) · [HTML offline](relatorio/apresentacao.html) · [Notebook executado](notebooks/Dengue.ipynb)
 
-O estudo usa 562.231 notificações do SINAN para identificar dengue com sinais de alarme ou dengue grave. A apresentação tem sete slides. Para projetar, abra o PDF em tela cheia ou baixe o HTML e navegue com ← e →.
+O estudo usa 562.231 notificações do SINAN para identificar dengue com sinais de alarme ou dengue grave. A apresentação tem sete slides. Para projetar, abra o PDF em tela cheia ou baixe o HTML e navegue com ← e →. Pressione **N** para abrir ou fechar o roteiro de fala na própria tela. O PDF não inclui essas notas.
+
+A abertura usa um exemplo fictício para explicar [sinais de alarme e dengue grave](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dengue/dengue). O design adapta o [modelo hospitalar da SlidesCarnival para Canva](scripts/arte/README.md).
 
 ## Resultado principal
 
