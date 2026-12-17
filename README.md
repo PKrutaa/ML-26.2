@@ -20,6 +20,18 @@ O notebook segue as seções 4.1, 4.2, 4.3 e 4.5 do enunciado. A comparação us
 
 A CART podada venceu pelo critério de validação. O teste de 2025 já havia sido consultado em experimentos anteriores. A média dos escores foi testada depois e ficou fora da escolha oficial.
 
+## Três hipóteses e 48 treinos adicionais
+
+Testamos seis conjuntos de entradas, em duas janelas temporais, com três sementes da MLP e uma CART por cenário. A rede e a árvore mantiveram a arquitetura e a poda da comparação original. Cada modelo escolheu separadamente os cortes de F1 e F2 no ano anterior ao teste. O corte por F2 dá mais peso ao recall. A rodada de 2024 é retrospectiva, pois a poda original usou registros até 2024.
+
+- **Dependência da unidade.** Em 2025 retirar os cinco campos da unidade reduziu o F1 médio da MLP de 33,92% para 26,27%. Retirar só a taxa histórica reduziu o F1 da CART de 33,64% para 16,99%. A origem dessa associação ainda precisa ser investigada.
+- **Quatro atributos clínicos.** A média da MLP subiu de 33,92% para 34,01% em 2025. Uma das três sementes melhorou. Em 2024 a média caiu de 20,55% para 20,04%. A evidência de ganho é fraca.
+- **Limiar F2.** Na árvore original, o recall em 2025 subiu de 35,71% para 41,76%. O F1 caiu para 31,34%. Foram 147 positivos e 1.170 falsos alertas adicionais. Entre 202 notificações graves, os acertos passaram de 80 para 90.
+
+[Resultados dos quatro cenários principais](resultados/aula/variantes.csv) · [Taxa e volumes em separado](resultados/aula/unidade.csv) · [Código dos experimentos](src/variantes.py)
+
+As médias são calculadas sobre os F1 das três sementes. O resultado de 33,80% na tabela original corresponde à semente 42. Para refazer os 48 treinos, defina `REFAZER_VARIANTES = True` no notebook e execute as células na ordem. A configuração padrão lê os resultados salvos.
+
 ## Execução a partir da raiz
 
 Use Python 3.12, uv, curl com FTP, compilador C e make. Reserve cerca de 12 GB para dados e ambiente. A primeira execução exige internet para os arquivos do DATASUS e o conversor. O Git guarda apenas resultados agregados.
