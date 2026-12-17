@@ -225,8 +225,7 @@ tela(
 tela(
     f"""<h2>Conclusão</h2>
     <p>A poda elevou o F1 da árvore de <b>{pct(teste.loc["CART inicial", "f1"])} para {pct(cart.f1)}</b>. A rede atingiu {pct(teste.loc["MLP", "f1"])} no mesmo teste.</p>
-    <p>A árvore identificou <b>{pct(cart.recall)} dos casos com alarme ou gravidade</b>. Esse desempenho é insuficiente para orientar a triagem.</p>
-    <p>O próximo passo é testar os modelos em outro período, usando apenas os dados disponíveis na primeira consulta.</p>""",
+    <p>A árvore identificou <b>{pct(cart.recall)} dos casos com alarme ou gravidade</b>. Esse desempenho é insuficiente para orientar a triagem.</p>""",
     "A árvore podada venceu na validação e teve desempenho próximo ao da rede em 2025. A poda melhorou a generalização, mas a árvore encontrou apenas 867 dos 2.428 casos de interesse. A ficha pode mudar ao longo do atendimento. Para responder à pergunta inicial sobre o risco quando a febre baixa, precisaríamos acompanhar os pacientes desde a primeira consulta.",
     f"Teste de 2025, {sinan}",
     "fim",
