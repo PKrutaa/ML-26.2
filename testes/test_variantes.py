@@ -25,3 +25,21 @@ def test_otimo_de_cada_criterio():
             return fbeta_score(y, p >= t, beta=beta)
 
         assert valor(corte(y, p, beta)) == max(map(valor, p))
+
+
+def test_rodadas_completas_e_limiares_congelados():
+    v = pd.read_csv("resultados/aula/variantes.csv")
+    chaves = ["ano", "cenario", "modelo", "seed", "criterio"]
+    assert len(v) == 128
+    assert not v.duplicated(chaves + ["fase"]).any()
+    assert v.groupby(chaves).limiar.nunique().eq(1).all()
+    assert (v.graves <= v.total_graves).all()
+    assert np.allclose(v.f2, 5 * v.VP / (5 * v.VP + 4 * v.FN + v.FP))
+    base = v.query(
+        "ano==2025 and fase=='teste' and cenario=='Base' and criterio=='F1' and seed==42"
+    ).set_index("modelo")
+    oficial = pd.read_csv("resultados/aula/teste.csv", index_col=0).rename(
+        index={"CART podada": "CART"}
+    )
+    for col in ["VP", "VN", "FP", "FN", "limiar", "f1"]:
+        assert np.allclose(base[col], oficial.loc[base.index, col])
