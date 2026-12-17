@@ -1,9 +1,11 @@
 """Confronta os campos divulgados com a ficha e o dicionário SINAN Online."""
 
 import struct
+
 import pandas as pd
+
 from src.aula import divisao
-from src.dados import BRUTOS, BINARIOS, ler_dbf, converter
+from src.dados import BINARIOS, BRUTOS, converter, ler_dbf
 from src.painel import ler
 from src.variantes import R
 

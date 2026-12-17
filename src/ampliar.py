@@ -1,6 +1,7 @@
 """Painéis de treino por macrorregião. Não altera os recortes históricos."""
 
 import pandas as pd
+
 from src.contexto import BASE, historico
 from src.dados import extrair
 from src.painel import D, mensal
@@ -18,6 +19,7 @@ def montar(regiao):
     D.mkdir(exist_ok=True, parents=True)
     anos = range(2018, 2022) if regiao == "NE" else range(2021, 2025)
     ant = None
+    vol = None
     for ano in anos:
         recorte = [str(i).encode() for i in REGIOES[regiao]]
         d, f = extrair(ano, True, contexto=True, painel=regiao, filtro_uf=recorte)
