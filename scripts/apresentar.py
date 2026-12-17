@@ -72,14 +72,17 @@ tela(
     "equipe",
 )
 
+base = dados("classes_por_ano").loc[[10, 11, 12], ["2022", "2023", "2024", "2025"]]
+quantidade = base.to_numpy().sum()
+assert quantidade == 418705 + 73212 + total
+assert base["2025"].tolist() == classes.sum(axis=1).tolist()
+alvo = base.loc[[11, 12]].to_numpy().sum()
 tela(
-    f"""<h2>Quais casos queremos identificar?</h2>
-    <p>Das <b>562.231 notificações</b> do Nordeste, usamos 418.705 para treino e 73.212 para validação entre 2022 e 2024. Reservamos 2025 para avaliar outro ano.</p>
-    <div><h3>Classificação final das {n(total)} fichas de 2025</h3>
-    {graficos.distribuicao(classes)}</div>
-    <p>Com 43 variáveis por ficha, tentamos identificar os <b>{n(positivos)} casos com sinais de alarme ou dengue grave</b>. Juntos, eles representam {pct(positivos / total)} do teste.</p>""",
-    "O SINAN é o Sistema de Informação de Agravos de Notificação. Cada linha representa uma notificação. Usamos o código 10 como classe negativa e os códigos 11 e 12 como positiva. Portanto, quando falamos em positivo, estamos falando de uma das duas classificações de interesse. Todos os grupos já têm dengue. Dividimos a validação em duas partes de 36.606 fichas para decidir quando parar o treino e qual limiar usar.",
-    f"{sinan}, classificação final das notificações",
+    f"""<h2>Classificação das {n(quantidade)} fichas de dengue</h2>
+    {graficos.distribuicao(base)}""",
+    f"O gráfico reúne as notificações do Nordeste de 2022 a 2025. Cada ficha do SINAN representa uma notificação. Agrupamos os {n(alvo)} casos com sinais de alarme ou dengue grave na classe positiva, que corresponde a {pct(alvo / quantidade)} da base. Usamos 43 variáveis por ficha. De 2022 a 2024, foram 418.705 fichas para treino e duas amostras de 36.606 para validação da parada e do limiar. Avaliamos os modelos nas {n(total)} fichas de 2025.",
+    f"{sinan}, Nordeste de 2022 a 2025",
+    "distribuicao",
 )
 
 idade = dados("extremos").loc["Idade (anos)"]

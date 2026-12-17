@@ -35,10 +35,10 @@ def salvar(fig, legenda):
 
 def distribuicao(classes):
     totais = classes.sum(axis=1)
-    fig, ax = figura(11, 2.25)
+    fig, ax = figura(11, 4.15)
     for i, valor in enumerate(totais):
         prop = valor / totais.sum()
-        ax.barh(2 - i, prop, height=0.55, color=AZUL if not i else VERDE)
+        ax.barh(2 - i, prop, height=0.46, color=AZUL if not i else VERDE)
         txt = f"{valor:,}".replace(",", ".") + f"  ({prop:.2%})".replace(".", ",")
         ax.text(
             prop + 0.016,
@@ -50,9 +50,10 @@ def distribuicao(classes):
             color=TINTA,
         )
     ax.set_yticks([2, 1, 0], ["Sem alarme", "Com sinais de alarme", "Dengue grave"])
-    ax.set_xlim(0, 1.33)
+    ax.tick_params(axis="y", labelsize=16)
+    ax.set_xlim(0, 1.48)
     ax.set_xticks([])
-    return salvar(fig, "Fichas por classificação final no teste de 2025")
+    return salvar(fig, "Fichas por classificação final no Nordeste de 2022 a 2025")
 
 
 def aprendizado(curva):
