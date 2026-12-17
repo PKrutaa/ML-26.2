@@ -101,7 +101,15 @@ def ler_dbf(arquivo, campos):
     return pd.DataFrame(colunas).loc[raw[inicio : inicio + n * largura : largura] != 42]
 
 
-def extrair(ano, ampliado=False, *, contexto=False, parana=False, painel=None):
+def extrair(
+    ano,
+    ampliado=False,
+    *,
+    contexto=False,
+    parana=False,
+    painel=None,
+    auditar_dias=False,
+):
     campos = BINARIOS + [
         "DT_NOTIFIC",
         "SG_UF_NOT",
@@ -176,6 +184,9 @@ def extrair(ano, ampliado=False, *, contexto=False, parana=False, painel=None):
             for k in ["DT_NOTIFIC", "DT_SIN_PRI"]
         ]
         dias = (datas[0] - datas[1]).dt.days
+        if auditar_dias:
+            # Apenas na auditoria, sem incluir uma nova entrada no modelo.
+            fluxo["dias_originais"] = dias
         d["dias"] = dias.where(dias >= 0).clip(upper=30)
         for k in ["LEUCOPENIA", "LACO"]:
             d[k] = d[k].map({"1": 1, "2": 0})

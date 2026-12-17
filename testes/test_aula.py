@@ -33,3 +33,13 @@ def test_poda_e_parada():
     curva = pd.read_csv(R / "aprendizado.csv", index_col=0)
     assert curva.parada.idxmax() == 24
     assert len(curva) == 29
+
+
+def test_extremos_antes_do_teto_e_da_imputacao():
+    t = pd.read_csv(R / "extremos.csv", index_col=0)
+    assert len(t) == 4
+    idade, atraso = t.iloc[:2].itertuples(index=False)
+    assert idade.n == 418705 - 35
+    assert atraso.maximo == 307 and atraso.superior == 11
+    assert np.allclose(t.superior, t.q3 + 1.5 * (t.q3 - t.q1))
+    assert np.allclose(t.percentual, 100 * t.extremos / t.n)
