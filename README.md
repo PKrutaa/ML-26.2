@@ -6,6 +6,14 @@
 
 Para apresentar, baixe o HTML e abra em um navegador local. Use ← e → para navegar e **Ver código** para abrir cada implementação. O arquivo contém as figuras e tabelas e funciona offline.
 
+## CNES, território e hospitais inéditos
+
+As seções 5.23 a 5.27 apresentam os dez experimentos com 57 ajustes distintos. [Fontes e reprodução](dados/territorio.md) · [Escala nacional](resultados/aula/escala_br.csv) · [Teste regional](resultados/aula/estrutura.csv) · [Hospitais reservados](resultados/aula/reserva.csv).
+
+No teste regional de 2025, incluir a divergência entre municípios e UFs de residência e notificação elevou o F1 médio de 35,02% para 35,98%. Nas 600 unidades inéditas, a inclusão do tipo de estabelecimento elevou o F1 de 13,24% para 18,89%. O contexto territorial é uma aproximação pelo CEP da unidade no Censo 2010.
+
+Em um segundo desenho, retiramos 186 hospitais das fichas e dos agregados que alimentam o desenvolvimento. Nos hospitais reservados, a infraestrutura levou o F1 de 31,39% a 42,04% e o recall de 26,78% a 59,24%. Os falsos alertas médios passaram de 185 para 519. A combinação de todos os blocos venceu na validação nos dois desenhos. Os destaques no teste são retrospectivos.
+
 ## Mais dados melhoraram o F1?
 
 As seções 5.17 a 5.22 contêm os sete estudos de volume, contexto e transferência. Usamos uma MLP de 16 neurônios com 47 entradas e L2 de 0,0001, três sementes e 70.314 notificações do Nordeste em 2025. As métricas são médias dos três treinos em cada cenário.
