@@ -64,7 +64,7 @@ def sintetizar(A, y, pre, nomes, seed, razao):
     return nova, Y.astype(int)
 
 
-def aprender(A, y, B, z, seed, gamma, modo, passos):
+def aprender(A, y, B, z, seed, gamma, modo, passos, registro=None):
     rng = np.random.default_rng(seed)
     p = A.shape[1]
     param = [
@@ -98,6 +98,14 @@ def aprender(A, y, B, z, seed, gamma, modo, passos):
                 )
         ap = average_precision_score(z, inferir(B, param))
         curva.append(ap)
+        if registro is not None:
+            registro.append(
+                {
+                    "epoca": ep,
+                    "ajuste": average_precision_score(y, inferir(A, param)),
+                    "parada": ap,
+                }
+            )
         if ap > melhor:
             epoca, melhor, modelo = ep, ap, [a.copy() for a in param]
         elif ep - epoca >= 5:
