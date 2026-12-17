@@ -1,15 +1,17 @@
 """Reestime só a padronização, preservando imputação e flags do experimento BR."""
 
-from tempfile import TemporaryDirectory
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed, parallel_config
 from sklearn.preprocessing import StandardScaler
+
 from src.expansao import simular
 from src.painel import D, ler
-from src.volume import SEEDS, referencia
 from src.variantes import R
+from src.volume import SEEDS, referencia
 
 
 def executar():
